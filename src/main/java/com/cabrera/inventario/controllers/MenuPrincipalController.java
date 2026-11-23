@@ -85,14 +85,19 @@ public class MenuPrincipalController {
         usuarioActual = usuario;
         lblSesion.setText(usuario == null
                 ? "Sesión no identificada"
-                : usuario.getNombreCompleto() + " (" + usuario.getRol() + ")");
+                : usuario.getNombreCompleto());
 
         boolean esAdministrador = usuario != null && "ADMIN".equalsIgnoreCase(usuario.getRol());
-        btnNuevoProducto.setDisable(!esAdministrador);
-        btnProveedores.setDisable(!esAdministrador);
-        btnEliminar.setDisable(!esAdministrador);
-        btnEditar.setDisable(!esAdministrador);
-        btnImportar.setDisable(!esAdministrador);
+        configurarVisibilidadAdministrativa(btnNuevoProducto, esAdministrador);
+        configurarVisibilidadAdministrativa(btnProveedores, esAdministrador);
+        configurarVisibilidadAdministrativa(btnEliminar, esAdministrador);
+        configurarVisibilidadAdministrativa(btnEditar, esAdministrador);
+        configurarVisibilidadAdministrativa(btnImportar, esAdministrador);
+    }
+
+    private void configurarVisibilidadAdministrativa(Button boton, boolean esAdministrador) {
+        boton.setVisible(esAdministrador);
+        boton.setManaged(esAdministrador);
     }
 
     // Actualiza el aviso contando productos bajo el umbral configurado
@@ -309,8 +314,8 @@ public class MenuPrincipalController {
 
             // Obtenemos la ventana actual y le cambiamos la escena
             Stage ventanaActual = (Stage) ((javafx.scene.Node) event.getSource()).getScene().getWindow();
-            ventanaActual.setResizable(false);
-            ventanaActual.setScene(new Scene(raiz, 720, 465));
+            ventanaActual.setResizable(true);
+            ventanaActual.setScene(new Scene(raiz, 780, 560));
             ventanaActual.setTitle("Inicio de Sesión");
             ventanaActual.centerOnScreen();
         } catch (IOException e) {

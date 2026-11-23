@@ -11,7 +11,7 @@ public class DetalleVenta {
     // Precio histórico por unidad en esta venta
     private double precioUnitario;
 
-    // Constructor vacío para mapear registros de la base de datos
+    // Constructor vacío para los registros de la base de datos
     public DetalleVenta() {
     }
 

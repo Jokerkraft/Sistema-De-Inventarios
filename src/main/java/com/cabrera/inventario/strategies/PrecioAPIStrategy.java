@@ -29,15 +29,18 @@ public class PrecioAPIStrategy implements PrecioStrategy{
             HttpResponse<String> respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
 
             if (respuesta.statusCode() == 200) {
-                // Convertimos el texto de internet a un objeto JSON
+                // Conveirte el objeto a formato JSON
                 JSONObject json = new JSONObject(respuesta.body());
+                double precioApi = json.getDouble("price");
 
-                // Extraemos el precio de la API (asumiendo que viene en dólares y multiplicamos x 20 pesos)
-                double precioSugerido = json.getDouble("price") * 20.0;
-                System.out.println("!Precio encontrado en la API!: $" + precioSugerido);
+                // Usa el precio de la API como referencia de ajuste porcentual sobre el precioBase ingresado
+                double factorAjuste = 1.0 + ((precioApi % 25) / 100.0); // Un ejemplo entre +1% y +24%
+                double precioSugerido = precioBase * factorAjuste;
 
+                System.out.println("¡Precio sugerido calculado con referencia API!: $" + precioSugerido);
                 return precioSugerido;
             }
+
         } catch (Exception e) {
             System.err.println("Error al conectar con la API: " + e.getMessage());
         }

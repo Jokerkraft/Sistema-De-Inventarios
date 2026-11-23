@@ -63,7 +63,7 @@ public class NuevoProductoController {
             double precio = Double.parseDouble(txtPrecioBase.getText());
 
             if (!Double.isFinite(precio) || precio < 0) {
-                mostrarAlerta("Error de Validación", "El precio debe ser un número finito y no negativo.",
+                mostrarAlerta("Error de Validación", "El precio debe ser un número positivo y no negativo.",
                         Alert.AlertType.WARNING);
                 return;
             }
