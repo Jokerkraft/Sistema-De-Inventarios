@@ -14,11 +14,8 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.*;
 
 import java.io.IOException;
-import java.io.File;
-import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 // Coordina el inventario principal, los reportes y la navegación a otras ventanas
 public class MenuPrincipalController {
@@ -45,6 +42,8 @@ public class MenuPrincipalController {
     private Usuario usuarioActual;
     // Servicio que centraliza la importación y exportación de archivos.
     private final ServicioArchivosInventario servicioArchivos = new ServicioArchivosInventario();
+    private AccionesProductosInventario accionesProductos;
+    private GestorArchivosInventarioUI gestorArchivos;
     // Límite configurable para considerar un producto con existencias bajas.
     private static final int UMBRAL_STOCK_BAJO = 5;
 
@@ -57,6 +56,10 @@ public class MenuPrincipalController {
         colDescripcion.setCellValueFactory(new PropertyValueFactory<>("descripcion"));
         colPrecio.setCellValueFactory(new PropertyValueFactory<>("precioVenta"));
         colStock.setCellValueFactory(new PropertyValueFactory<>("stockActual"));
+        accionesProductos = new AccionesProductosInventario(
+                productoDAO, tablaProductos, this::cargarDatosTabla, this::requiereAdministrador);
+        gestorArchivos = new GestorArchivosInventarioUI(
+                productoDAO, servicioArchivos, tablaProductos, () -> usuarioActual, this::requiereAdministrador);
 
         //Cargamos los datos desde MySQL a la tabla
         cargarDatosTabla();
@@ -128,7 +131,7 @@ public class MenuPrincipalController {
 
             // Hacemos que sea una ventana modal
             ventanaNuevoProducto.initModality(Modality.APPLICATION_MODAL);
-            ventanaNuevoProducto.setResizable(false);
+            ventanaNuevoProducto.setResizable(true);
 
             // Mostramos la ventana
             ventanaNuevoProducto.showAndWait();
@@ -157,7 +160,7 @@ public class MenuPrincipalController {
             ventanaProveedores.setTitle("Proveedores");
             ventanaProveedores.setScene(new Scene(raiz));
             ventanaProveedores.initModality(Modality.APPLICATION_MODAL);
-            ventanaProveedores.setResizable(false);
+            ventanaProveedores.setResizable(true);
             ventanaProveedores.showAndWait();
 
         } catch (IOException e) {
@@ -192,71 +195,14 @@ public class MenuPrincipalController {
     @FXML
     // Guarda el inventario en el formato seleccionado por el usuario
     void exportarInventario(ActionEvent event) {
-        FileChooser selector = new FileChooser();
-        selector.setTitle("Exportar inventario");
-        selector.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Archivo CSV", "*.csv"),
-                new FileChooser.ExtensionFilter("Archivo JSON", "*.json")
-        );
-        selector.setInitialFileName("inventario.csv");
-        File archivo = selector.showSaveDialog(tablaProductos.getScene().getWindow());
-        if (archivo == null) {
-            return;
-        }
-
-        String extension = selector.getSelectedExtensionFilter().getExtensions().get(0).substring(1);
-        if (!archivo.getName().toLowerCase(Locale.ROOT).endsWith(extension)) {
-            String nombre = archivo.getName();
-            int punto = nombre.lastIndexOf('.');
-            if (punto >= 0) {
-                nombre = nombre.substring(0, punto);
-            }
-            archivo = new File(archivo.getParentFile(), nombre + extension);
-        }
-
-        try {
-            servicioArchivos.exportar(Path.of(archivo.toURI()), productoDAO.obtenerTodos());
-            mostrarAlerta("Exportación completada", "El inventario se guardó correctamente.",
-                    Alert.AlertType.INFORMATION);
-        } catch (IOException excepcion) {
-            mostrarAlerta("Error de exportación", excepcion.getMessage(), Alert.AlertType.ERROR);
-        }
+        gestorArchivos.exportar();
     }
 
     @FXML
     // Importa el catálogo y registra los cambios de existencias con el usuario actual
     void importarInventario(ActionEvent event) {
-        if (!requiereAdministrador()) {
-            return;
-        }
-
-        FileChooser selector = new FileChooser();
-        selector.setTitle("Importar inventario");
-        selector.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Archivos CSV y JSON", "*.csv", "*.json"),
-                new FileChooser.ExtensionFilter("Archivo CSV", "*.csv"),
-                new FileChooser.ExtensionFilter("Archivo JSON", "*.json")
-        );
-        File archivo = selector.showOpenDialog(tablaProductos.getScene().getWindow());
-        if (archivo == null) {
-            return;
-        }
-
-        try {
-            ServicioArchivosInventario.ResultadoImportacion resultado = servicioArchivos.importar(
-                    Path.of(archivo.toURI()),
-                    productoDAO,
-                    new MovimientoInventarioDAOImpl(),
-                    usuarioActual
-            );
+        if (gestorArchivos.importar()) {
             cargarDatosTabla();
-            mostrarAlerta("Importación completada",
-                    "Productos nuevos: " + resultado.productosNuevos()
-                            + "\nProductos actualizados: " + resultado.productosActualizados(),
-                    Alert.AlertType.INFORMATION);
-        } catch (IOException excepcion) {
-            cargarDatosTabla();
-            mostrarAlerta("Error de importación", excepcion.getMessage(), Alert.AlertType.ERROR);
         }
     }
 
@@ -282,26 +228,7 @@ public class MenuPrincipalController {
     @FXML
     // Busca el código introducido o escaneado y selecciona el producto encontrado
     void buscarCodigoBarras() {
-        String codigo = txtBuscarCodigo.getText().trim();
-        if (codigo.isEmpty()) {
-            return;
-        }
-
-        Producto producto = productoDAO.obtenerPorCodigo(codigo);
-        if (producto == null) {
-            mostrarAlerta("Producto no encontrado", "No existe un producto con el código " + codigo + ".",
-                    Alert.AlertType.INFORMATION);
-            return;
-        }
-
-        for (int indice = 0; indice < tablaProductos.getItems().size(); indice++) {
-            if (tablaProductos.getItems().get(indice).getIdProducto() == producto.getIdProducto()) {
-                tablaProductos.getSelectionModel().select(indice);
-                tablaProductos.scrollTo(indice);
-                break;
-            }
-        }
-        txtBuscarCodigo.clear();
+        accionesProductos.buscarCodigo(txtBuscarCodigo);
     }
 
     @FXML
@@ -318,6 +245,8 @@ public class MenuPrincipalController {
             ventanaActual.setScene(new Scene(raiz, 780, 560));
             ventanaActual.setTitle("Inicio de Sesión");
             ventanaActual.centerOnScreen();
+            // Confirmamos la operación después de regresar a la pantalla de inicio de sesión.
+            mostrarAlerta("Sesión cerrada", "Has cerrado sesión exitosamente.", Alert.AlertType.INFORMATION);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -333,72 +262,13 @@ public class MenuPrincipalController {
     @FXML
     // Pide confirmación antes de borrar el producto seleccionado
     void eliminarProducto(ActionEvent event) {
-        if (!requiereAdministrador()) {
-            return;
-        }
-        // Obtenemos el producto que el usuario seleccionó
-        Producto seleccionado = tablaProductos.getSelectionModel().getSelectedItem();
-
-        if (seleccionado != null) {
-            // Pedimos confirmación
-            Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
-            confirmacion.setTitle("Confirmar Eliminación");
-            confirmacion.setHeaderText("¿Estás seguro de eliminar: " + seleccionado.getNombre() + "?");
-
-            // Si dice que sí, usamos el DAO para borrarlo
-            if (confirmacion.showAndWait().get() == ButtonType.OK) {
-                if (productoDAO.eliminar(seleccionado.getIdProducto())) {
-                    cargarDatosTabla(); // Recargamos la tabla para que desaparezca visualmente
-                } else {
-                    mostrarAlerta("No se pudo eliminar",
-                            "El producto puede tener movimientos o detalles asociados que deben conservarse.",
-                            Alert.AlertType.ERROR);
-                }
-            }
-        } else {
-            // Si no seleccionó nada, le avisamos
-            Alert alerta = new Alert(Alert.AlertType.WARNING, "Por favor, selecciona un producto de la tabla primero.");
-            alerta.showAndWait();
-        }
+        accionesProductos.eliminarSeleccionado();
     }
 
     @FXML
     // Abre el formulario de edición del producto seleccionado
     void editarProducto(ActionEvent event) {
-        if (!requiereAdministrador()) {
-            return;
-        }
-        // Obtenemos el producto seleccionado
-        Producto seleccionado = tablaProductos.getSelectionModel().getSelectedItem();
-
-        if (seleccionado != null) {
-            try {
-                // Cargamos la ventana de edición
-                FXMLLoader cargador = new FXMLLoader(getClass().getResource("/com/cabrera/inventario/views/EditarProducto.fxml"));
-                Parent raiz = cargador.load();
-
-                // Le pasamos el producto seleccionado al nuevo controlador para que llene los campos
-                com.cabrera.inventario.controllers.EditarProductoController controlador = cargador.getController();
-                controlador.cargarProducto(seleccionado);
-
-                // Mostramos la ventana modal
-                Stage ventana = new Stage();
-                ventana.setTitle("Editar Producto");
-                ventana.setScene(new Scene(raiz));
-                ventana.initModality(Modality.APPLICATION_MODAL);
-                ventana.showAndWait();
-
-                // Recargamos la tabla al cerrar
-                cargarDatosTabla();
-
-            } catch (java.io.IOException e) {
-                System.err.println("Error al abrir ventana de edición: " + e.getMessage());
-            }
-        } else {
-            // Si no seleccionó nada, mandamos alerta
-            Alert alerta = new Alert(Alert.AlertType.WARNING, "Por favor, selecciona un producto de la tabla primero.");
-            alerta.showAndWait();
-        }
+        accionesProductos.editarSeleccionado();
     }
     @FXML
     void abrirVentanaDashboard(ActionEvent event) {
