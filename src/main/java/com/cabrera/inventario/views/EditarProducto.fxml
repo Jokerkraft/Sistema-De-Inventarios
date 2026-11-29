@@ -8,43 +8,65 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefHeight="350.0" prefWidth="400.0" spacing="15.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cabrera.inventario.controllers.EditarProductoController">
-    <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-    </padding>
+<VBox prefHeight="500.0" prefWidth="500.0" spacing="18.0"
+      style="-fx-background-color: #f3f6fb;"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.cabrera.inventario.controllers.EditarProductoController">
+    <padding><Insets bottom="24.0" left="26.0" right="26.0" top="24.0" /></padding>
     <children>
-        <Label text="Editar Producto">
-            <font>
-                <Font name="System Bold" size="18.0" />
-            </font>
-        </Label>
-
         <VBox spacing="5.0">
-            <Label text="Código del Producto (No editable):" />
-            <TextField fx:id="txtCodigo" disable="true" style="-fx-background-color: #e9ecef;" />
+            <Label text="CATÁLOGO" textFill="#2563eb">
+                <font><Font name="System Bold" size="10.0" /></font>
+            </Label>
+            <Label text="Editar producto" textFill="#0f172a">
+                <font><Font name="System Bold" size="25.0" /></font>
+            </Label>
+            <Label text="Actualiza la información del artículo seleccionado."
+                   textFill="#64748b" wrapText="true" />
         </VBox>
 
-        <VBox spacing="5.0">
-            <Label text="Nombre:" />
-            <TextField fx:id="txtNombre" />
-        </VBox>
-
-        <VBox spacing="5.0">
-            <Label text="Descripción:" />
-            <TextField fx:id="txtDescripcion" promptText="Detalles del producto" />
-        </VBox>
-
-        <VBox spacing="5.0">
-            <Label text="Precio Venta:" />
-            <TextField fx:id="txtPrecio" />
+        <VBox spacing="14.0" VBox.vgrow="ALWAYS"
+              style="-fx-background-color: white; -fx-background-radius: 14; -fx-border-color: #e2e8f0; -fx-border-radius: 14;">
+            <padding><Insets top="20.0" right="20.0" bottom="20.0" left="20.0" /></padding>
+            <children>
+                <VBox spacing="6.0">
+                    <Label text="Código del producto · No editable" textFill="#64748b">
+                        <font><Font name="System Bold" size="12.0" /></font>
+                    </Label>
+                    <TextField fx:id="txtCodigo" disable="true" prefHeight="39.0"
+                               style="-fx-background-color: #f1f5f9; -fx-background-radius: 8; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-padding: 9 11;" />
+                </VBox>
+                <VBox spacing="6.0">
+                    <Label text="Nombre" textFill="#334155">
+                        <font><Font name="System Bold" size="12.0" /></font>
+                    </Label>
+                    <TextField fx:id="txtNombre" prefHeight="39.0"
+                               style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 9 11;" />
+                </VBox>
+                <VBox spacing="6.0">
+                    <Label text="Descripción" textFill="#334155">
+                        <font><Font name="System Bold" size="12.0" /></font>
+                    </Label>
+                    <TextField fx:id="txtDescripcion" promptText="Detalles del producto" prefHeight="39.0"
+                               style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 9 11;" />
+                </VBox>
+                <VBox spacing="6.0">
+                    <Label text="Precio de venta" textFill="#334155">
+                        <font><Font name="System Bold" size="12.0" /></font>
+                    </Label>
+                    <TextField fx:id="txtPrecio" promptText="0.00" prefHeight="39.0"
+                               style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 9 11;" />
+                </VBox>
+            </children>
         </VBox>
 
         <HBox alignment="CENTER_RIGHT" spacing="10.0">
-            <VBox.margin>
-                <Insets top="15.0" />
-            </VBox.margin>
-            <Button mnemonicParsing="false" onAction="#cerrarVentana" text="Cancelar" />
-            <Button mnemonicParsing="false" onAction="#guardarCambios" style="-fx-background-color: #ffc107; -fx-font-weight: bold;" text="Guardar Cambios" />
+            <children>
+                <Button mnemonicParsing="false" onAction="#cerrarVentana" text="Cancelar"
+                        style="-fx-background-color: #dc2626; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 9 16; -fx-cursor: hand;" />
+                <Button mnemonicParsing="false" onAction="#guardarCambios" text="Guardar cambios"
+                        style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;" />
+            </children>
         </HBox>
     </children>
 </VBox>

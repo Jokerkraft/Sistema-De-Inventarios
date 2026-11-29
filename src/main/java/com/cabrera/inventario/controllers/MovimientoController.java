@@ -8,7 +8,9 @@ import com.cabrera.inventario.models.MovimientoInventario;
 import com.cabrera.inventario.models.Producto;
 import com.cabrera.inventario.models.Usuario;
 import javafx.collections.FXCollections;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -17,6 +19,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
 import java.time.LocalDateTime;
@@ -152,6 +155,13 @@ public class MovimientoController {
     void actualizarReporte() {
         cargarProductos();
         cargarMovimientos();
+    }
+
+    @FXML
+    // Cierra la ventana de movimientos y vuelve al menú principal
+    void cerrarVentana(ActionEvent event) {
+        Stage ventana = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        ventana.close();
     }
 
     // Presenta mensajes informativos y errores propios de esta ventana

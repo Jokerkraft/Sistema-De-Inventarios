@@ -7,47 +7,113 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox prefHeight="620.0" prefWidth="1000.0" spacing="14.0"
-      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.cabrera.inventario.controllers.MovimientoController">
-    <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-    </padding>
-    <children>
-        <Label text="Movimientos de Inventario">
-            <font>
-                <Font name="System Bold" size="20.0" />
-            </font>
-        </Label>
-        <Label fx:id="lblUsuario" text="Usuario no identificado" />
-        <HBox alignment="CENTER_LEFT" spacing="10.0">
+<BorderPane prefHeight="700.0" prefWidth="1100.0" style="-fx-background-color: #f3f6fb;"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cabrera.inventario.controllers.MovimientoController">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12.0"
+              style="-fx-background-color: #142747; -fx-padding: 16 24;">
             <children>
-                <ComboBox fx:id="cmbProducto" prefWidth="280.0" promptText="Producto" />
-                <ComboBox fx:id="cmbTipo" prefWidth="130.0" promptText="Tipo" />
-                <TextField fx:id="txtCantidad" prefWidth="120.0" promptText="Cantidad" />
-                <TextField fx:id="txtMotivo" HBox.hgrow="ALWAYS" promptText="Motivo (opcional)" />
-                <Button mnemonicParsing="false" onAction="#registrarMovimiento" text="Registrar" />
+                <VBox spacing="3.0">
+                    <Label text="OPERACIÓN" textFill="#93c5fd">
+                        <font><Font name="System Bold" size="10.0" /></font>
+                    </Label>
+                    <Label text="Movimientos de inventario" textFill="WHITE">
+                        <font><Font name="System Bold" size="20.0" /></font>
+                    </Label>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button mnemonicParsing="false" onAction="#cerrarVentana" text="Cerrar"
+                        style="-fx-background-color: #dc2626; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 9 16; -fx-cursor: hand;" />
+                <Label fx:id="lblUsuario" text="Usuario no identificado"
+                       style="-fx-background-color: #253b5d; -fx-text-fill: #dbeafe; -fx-background-radius: 18; -fx-padding: 8 13;" />
             </children>
         </HBox>
-        <HBox alignment="CENTER_LEFT" spacing="10.0">
+    </top>
+
+    <center>
+        <VBox spacing="16.0">
+            <padding><Insets bottom="24.0" left="26.0" right="26.0" top="22.0" /></padding>
             <children>
-                <Label text="Movimientos recientes (últimos 100)" />
-                <Button mnemonicParsing="false" onAction="#actualizarReporte" text="Actualizar" />
+                <VBox spacing="4.0">
+                    <Label text="Registrar movimiento" textFill="#0f172a">
+                        <font><Font name="System Bold" size="20.0" /></font>
+                    </Label>
+                    <Label text="Registra entradas y salidas para mantener actualizado el stock."
+                           textFill="#64748b" />
+                </VBox>
+
+                <HBox alignment="CENTER_LEFT" spacing="10.0"
+                      style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12;">
+                    <padding><Insets top="15.0" right="15.0" bottom="15.0" left="15.0" /></padding>
+                    <children>
+                        <ComboBox fx:id="cmbProducto" prefWidth="270.0" prefHeight="39.0"
+                                  promptText="Selecciona producto"
+                                  style="-fx-background-radius: 8;" />
+                        <ComboBox fx:id="cmbTipo" prefWidth="145.0" prefHeight="39.0"
+                                  promptText="Tipo"
+                                  style="-fx-background-radius: 8;" />
+                        <TextField fx:id="txtCantidad" prefWidth="125.0" prefHeight="39.0"
+                                   promptText="Cantidad"
+                                   style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 9 11;" />
+                        <TextField fx:id="txtMotivo" HBox.hgrow="ALWAYS" prefHeight="39.0"
+                                   promptText="Motivo (opcional)"
+                                   style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 9 11;" />
+                        <Button mnemonicParsing="false" onAction="#registrarMovimiento"
+                                prefHeight="39.0" text="Registrar"
+                                style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;" />
+                    </children>
+                </HBox>
+
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <children>
+                        <VBox spacing="3.0">
+                            <Label text="Actividad reciente" textFill="#0f172a">
+                                <font><Font name="System Bold" size="18.0" /></font>
+                            </Label>
+                            <Label text="Mostrando los últimos 100 movimientos."
+                                   textFill="#64748b" />
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button mnemonicParsing="false" onAction="#actualizarReporte"
+                                text="Actualizar reporte"
+                                style="-fx-background-color: white; -fx-text-fill: #334155; -fx-font-weight: bold; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-background-radius: 8; -fx-cursor: hand;" />
+                    </children>
+                </HBox>
+
+                <TableView fx:id="tablaMovimientos" VBox.vgrow="ALWAYS"
+                           style="-fx-base: #142747; -fx-background-color: white; -fx-control-inner-background: white; -fx-control-inner-background-alt: white; -fx-table-cell-border-color: #dbe3ee; -fx-selection-bar: #dbeafe; -fx-selection-bar-non-focused: #e2e8f0; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-font-size: 13px; -fx-cell-size: 38px;">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colFecha" prefWidth="170.0">
+                            <graphic><Label maxWidth="Infinity" alignment="CENTER" text="Fecha y hora" textFill="WHITE"><font><Font name="System Bold" size="12.0" /></font></Label></graphic>
+                        </TableColumn>
+                        <TableColumn fx:id="colProducto" prefWidth="190.0">
+                            <graphic><Label maxWidth="Infinity" alignment="CENTER" text="Producto" textFill="WHITE"><font><Font name="System Bold" size="12.0" /></font></Label></graphic>
+                        </TableColumn>
+                        <TableColumn fx:id="colTipo" prefWidth="110.0">
+                            <graphic><Label maxWidth="Infinity" alignment="CENTER" text="Tipo" textFill="WHITE"><font><Font name="System Bold" size="12.0" /></font></Label></graphic>
+                        </TableColumn>
+                        <TableColumn fx:id="colCantidad" prefWidth="90.0">
+                            <graphic><Label maxWidth="Infinity" alignment="CENTER" text="Cantidad" textFill="WHITE"><font><Font name="System Bold" size="12.0" /></font></Label></graphic>
+                        </TableColumn>
+                        <TableColumn fx:id="colResponsable" prefWidth="190.0">
+                            <graphic><Label maxWidth="Infinity" alignment="CENTER" text="Responsable" textFill="WHITE"><font><Font name="System Bold" size="12.0" /></font></Label></graphic>
+                        </TableColumn>
+                        <TableColumn fx:id="colMotivo" prefWidth="250.0">
+                            <graphic><Label maxWidth="Infinity" alignment="CENTER" text="Motivo" textFill="WHITE"><font><Font name="System Bold" size="12.0" /></font></Label></graphic>
+                        </TableColumn>
+                    </columns>
+                </TableView>
             </children>
-        </HBox>
-        <TableView fx:id="tablaMovimientos" VBox.vgrow="ALWAYS">
-            <columns>
-                <TableColumn fx:id="colFecha" prefWidth="170.0" text="Fecha y hora" />
-                <TableColumn fx:id="colProducto" prefWidth="180.0" text="Producto" />
-                <TableColumn fx:id="colTipo" prefWidth="90.0" text="Tipo" />
-                <TableColumn fx:id="colCantidad" prefWidth="80.0" text="Cantidad" />
-                <TableColumn fx:id="colResponsable" prefWidth="180.0" text="Responsable" />
-                <TableColumn fx:id="colMotivo" prefWidth="220.0" text="Motivo" />
-            </columns>
-        </TableView>
-    </children>
-</VBox>
+        </VBox>
+    </center>
+</BorderPane>

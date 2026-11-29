@@ -11,80 +11,132 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane prefHeight="600.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cabrera.inventario.controllers.ProveedoresController">
+<BorderPane minHeight="560.0" minWidth="820.0" prefHeight="700.0" prefWidth="1120.0"
+            style="-fx-background-color: #f3f6fb;"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.cabrera.inventario.controllers.ProveedoresController">
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #f8f9fa; -fx-border-color: #dcdcdc; -fx-border-width: 0 0 1 0;" BorderPane.alignment="CENTER">
-            <padding>
-                <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
-            </padding>
+        <HBox alignment="CENTER_LEFT" spacing="12.0"
+              style="-fx-background-color: #142747; -fx-padding: 16 24;">
             <children>
-                <Label text="Proveedores">
-                    <font>
-                        <Font name="System Bold" size="20.0" />
-                    </font>
-                </Label>
-                <HBox HBox.hgrow="ALWAYS" />
-                <Button mnemonicParsing="false" onAction="#cerrarVentana" text="Cerrar" />
+                <VBox spacing="3.0">
+                    <Label text="RELACIONES" textFill="#93c5fd">
+                        <font><Font name="System Bold" size="10.0" /></font>
+                    </Label>
+                    <Label text="Proveedores" textFill="WHITE">
+                        <font><Font name="System Bold" size="20.0" /></font>
+                    </Label>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button mnemonicParsing="false" onAction="#cerrarVentana" text="Cerrar"
+                        style="-fx-background-color: #dc2626; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 9 16; -fx-cursor: hand;" />
             </children>
         </HBox>
     </top>
 
     <center>
-        <VBox spacing="15.0" BorderPane.alignment="CENTER">
-            <padding>
-                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-            </padding>
+        <VBox spacing="16.0">
+            <padding><Insets bottom="24.0" left="26.0" right="26.0" top="22.0" /></padding>
             <children>
-                <GridPane hgap="10.0" vgap="10.0">
-                    <columnConstraints>
-                        <ColumnConstraints minWidth="120.0" prefWidth="160.0" />
-                        <ColumnConstraints hgrow="ALWAYS" minWidth="200.0" />
-                        <ColumnConstraints minWidth="120.0" prefWidth="160.0" />
-                        <ColumnConstraints hgrow="ALWAYS" minWidth="200.0" />
-                    </columnConstraints>
+                <HBox alignment="CENTER_LEFT">
                     <children>
-                        <Label text="Nombre:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <TextField fx:id="txtNombre" promptText="Ej. Distribuidora ABC" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-
-                        <Label text="Contacto:" GridPane.columnIndex="2" GridPane.rowIndex="0" />
-                        <TextField fx:id="txtContacto" promptText="Nombre del contacto" GridPane.columnIndex="3" GridPane.rowIndex="0" />
-
-                        <Label text="Teléfono:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                        <TextField fx:id="txtTelefono" promptText="Ej. 5550123" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-
-                        <Label text="Email:" GridPane.columnIndex="2" GridPane.rowIndex="1" />
-                        <TextField fx:id="txtEmail" promptText="correo@empresa.com" GridPane.columnIndex="3" GridPane.rowIndex="1" />
-
-                        <Label text="Dirección:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                        <TextField fx:id="txtDireccion" promptText="Dirección del proveedor" GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="2" />
-
-                        <HBox alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="0" GridPane.columnSpan="4" GridPane.rowIndex="3">
-                            <children>
-                                <CheckBox fx:id="chkActivo" selected="true" text="Proveedor activo" />
-                                <HBox HBox.hgrow="ALWAYS" />
-                                <Button mnemonicParsing="false" onAction="#nuevoProveedor" text="Nuevo" />
-                                <Button mnemonicParsing="false" onAction="#guardarProveedor" style="-fx-background-color: #007bff; -fx-text-fill: white; -fx-font-weight: bold;" text="Guardar" />
-                                <Button mnemonicParsing="false" onAction="#eliminarProveedor" style="-fx-background-color: #dc3545; -fx-text-fill: white; -fx-font-weight: bold;" text="Eliminar" />
-                            </children>
-                        </HBox>
+                        <VBox spacing="4.0">
+                            <Label text="Directorio de proveedores" textFill="#0f172a">
+                                <font><Font name="System Bold" size="22.0" /></font>
+                            </Label>
+                            <Label text="Administra contactos y datos de tus proveedores."
+                                   textFill="#64748b" />
+                        </VBox>
                     </children>
-                </GridPane>
+                </HBox>
 
-                <TableView fx:id="tablaProveedores" prefHeight="350.0" VBox.vgrow="ALWAYS">
-                    <columns>
-                        <TableColumn fx:id="colNombre" prefWidth="180.0" text="Nombre" />
-                        <TableColumn fx:id="colContacto" prefWidth="180.0" text="Contacto" />
-                        <TableColumn fx:id="colTelefono" prefWidth="120.0" text="Teléfono" />
-                        <TableColumn fx:id="colEmail" prefWidth="180.0" text="Email" />
-                        <TableColumn fx:id="colDireccion" prefWidth="220.0" text="Dirección" />
-                        <TableColumn fx:id="colActivo" prefWidth="100.0" text="Activo" />
-                    </columns>
+                <VBox spacing="13.0"
+                      style="-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12;">
+                    <padding><Insets top="17.0" right="18.0" bottom="17.0" left="18.0" /></padding>
+                    <children>
+                        <Label text="Información del proveedor" textFill="#0f172a">
+                            <font><Font name="System Bold" size="15.0" /></font>
+                        </Label>
+                        <GridPane hgap="12.0" vgap="10.0">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="90.0" prefWidth="105.0" />
+                                <ColumnConstraints hgrow="ALWAYS" minWidth="150.0" />
+                                <ColumnConstraints minWidth="90.0" prefWidth="105.0" />
+                                <ColumnConstraints hgrow="ALWAYS" minWidth="150.0" />
+                            </columnConstraints>
+                            <children>
+                                <Label text="Nombre" textFill="#475569" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                <TextField fx:id="txtNombre" promptText="Ej. Distribuidora ABC" prefHeight="36.0"
+                                           GridPane.columnIndex="1" GridPane.rowIndex="0"
+                                           style="-fx-background-color: #f8fafc; -fx-background-radius: 7; -fx-border-color: #dbe3ee; -fx-border-radius: 7; -fx-padding: 8 10;" />
+                                <Label text="Contacto" textFill="#475569" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                                <TextField fx:id="txtContacto" promptText="Nombre del contacto" prefHeight="36.0"
+                                           GridPane.columnIndex="3" GridPane.rowIndex="0"
+                                           style="-fx-background-color: #f8fafc; -fx-background-radius: 7; -fx-border-color: #dbe3ee; -fx-border-radius: 7; -fx-padding: 8 10;" />
+
+                                <Label text="Teléfono" textFill="#475569" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                <TextField fx:id="txtTelefono" promptText="Ej. 5550123" prefHeight="36.0"
+                                           GridPane.columnIndex="1" GridPane.rowIndex="1"
+                                           style="-fx-background-color: #f8fafc; -fx-background-radius: 7; -fx-border-color: #dbe3ee; -fx-border-radius: 7; -fx-padding: 8 10;" />
+                                <Label text="Correo" textFill="#475569" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                                <TextField fx:id="txtEmail" promptText="correo@empresa.com" prefHeight="36.0"
+                                           GridPane.columnIndex="3" GridPane.rowIndex="1"
+                                           style="-fx-background-color: #f8fafc; -fx-background-radius: 7; -fx-border-color: #dbe3ee; -fx-border-radius: 7; -fx-padding: 8 10;" />
+
+                                <Label text="Dirección" textFill="#475569" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                <TextField fx:id="txtDireccion" promptText="Dirección del proveedor" prefHeight="36.0"
+                                           GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="2"
+                                           style="-fx-background-color: #f8fafc; -fx-background-radius: 7; -fx-border-color: #dbe3ee; -fx-border-radius: 7; -fx-padding: 8 10;" />
+
+                                <HBox alignment="CENTER_LEFT" spacing="9.0"
+                                      GridPane.columnIndex="0" GridPane.columnSpan="4" GridPane.rowIndex="3">
+                                    <children>
+                                        <CheckBox fx:id="chkActivo" selected="true" text="Proveedor activo"
+                                                  style="-fx-text-fill: #334155;" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Button mnemonicParsing="false" onAction="#nuevoProveedor" text="Limpiar / Nuevo"
+                                                style="-fx-background-color: #f1f5f9; -fx-text-fill: #334155; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;" />
+                                        <Button mnemonicParsing="false" onAction="#eliminarProveedor" text="Eliminar"
+                                                style="-fx-background-color: #dc2626; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;" />
+                                        <Button mnemonicParsing="false" onAction="#guardarProveedor" text="Guardar proveedor"
+                                                style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;" />
+                                    </children>
+                                    <GridPane.margin><Insets top="4.0" /></GridPane.margin>
+                                </HBox>
+                            </children>
+                        </GridPane>
+                    </children>
+                </VBox>
+
+                <TableView fx:id="tablaProveedores" VBox.vgrow="ALWAYS"
+                           style="-fx-base: #142747; -fx-background-color: white; -fx-control-inner-background: white; -fx-control-inner-background-alt: white; -fx-table-cell-border-color: #dbe3ee; -fx-selection-bar: #dbeafe; -fx-selection-bar-non-focused: #e2e8f0; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-font-size: 13px; -fx-cell-size: 38px;">
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                     </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colNombre" prefWidth="180.0">
+                            <graphic><Label maxWidth="Infinity" alignment="CENTER" text="Nombre" textFill="WHITE"><font><Font name="System Bold" size="12.0" /></font></Label></graphic>
+                        </TableColumn>
+                        <TableColumn fx:id="colContacto" prefWidth="180.0">
+                            <graphic><Label maxWidth="Infinity" alignment="CENTER" text="Contacto" textFill="WHITE"><font><Font name="System Bold" size="12.0" /></font></Label></graphic>
+                        </TableColumn>
+                        <TableColumn fx:id="colTelefono" prefWidth="125.0">
+                            <graphic><Label maxWidth="Infinity" alignment="CENTER" text="Teléfono" textFill="WHITE"><font><Font name="System Bold" size="12.0" /></font></Label></graphic>
+                        </TableColumn>
+                        <TableColumn fx:id="colEmail" prefWidth="200.0">
+                            <graphic><Label maxWidth="Infinity" alignment="CENTER" text="Correo electrónico" textFill="WHITE"><font><Font name="System Bold" size="12.0" /></font></Label></graphic>
+                        </TableColumn>
+                        <TableColumn fx:id="colDireccion" prefWidth="250.0">
+                            <graphic><Label maxWidth="Infinity" alignment="CENTER" text="Dirección" textFill="WHITE"><font><Font name="System Bold" size="12.0" /></font></Label></graphic>
+                        </TableColumn>
+                        <TableColumn fx:id="colActivo" prefWidth="100.0">
+                            <graphic><Label maxWidth="Infinity" alignment="CENTER" text="Estado" textFill="WHITE"><font><Font name="System Bold" size="12.0" /></font></Label></graphic>
+                        </TableColumn>
+                    </columns>
                 </TableView>
             </children>
         </VBox>
