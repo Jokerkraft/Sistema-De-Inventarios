@@ -37,7 +37,7 @@ public class PrecioAPIStrategy implements PrecioStrategy{
                 double factorAjuste = 1.0 + ((precioApi % 25) / 100.0); // Un ejemplo entre +1% y +24%
                 double precioSugerido = precioBase * factorAjuste;
 
-                System.out.println("¡Precio sugerido calculado con referencia API!: $" + precioSugerido);
+                System.out.println("Precio sugerido calculado con referencia API: $" + precioSugerido);
                 return precioSugerido;
             }
 
