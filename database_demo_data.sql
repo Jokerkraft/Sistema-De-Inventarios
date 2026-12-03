@@ -1,9 +1,7 @@
--- Datos de demostración para el sistema de inventario.
+-- Datos de demostración para el sistema de inventario
 
 USE sistema_inventarios;
 
--- Agrega ocho proveedores de muestra; Distribuidora ABC y Suministros XYZ
--- se crean en database_script.sql.
 INSERT INTO proveedores (nombre, contacto, telefono, email, direccion, activo)
 SELECT datos.nombre, datos.contacto, datos.telefono, datos.email, datos.direccion, TRUE
 FROM (
@@ -29,8 +27,6 @@ WHERE NOT EXISTS (
     SELECT 1 FROM proveedores existente WHERE existente.nombre = datos.nombre
 );
 
--- Carga 50 productos con códigos correlativos PROD-001 a PROD-050.
--- Hay distintos precios, categorías y existencias para que se luzcan las vistas.
 INSERT INTO productos
     (codigo, nombre, descripcion, precio_compra, precio_venta, stock_actual,
      id_categoria, id_proveedor, activo)
@@ -95,8 +91,6 @@ LEFT JOIN categorias c ON c.nombre = datos.categoria
 LEFT JOIN proveedores p ON p.nombre = datos.proveedor
 ON DUPLICATE KEY UPDATE codigo = VALUES(codigo);
 
--- Registra entradas y salidas históricas para cada producto de muestra una sola vez.
--- Los movimientos reflejan el stock inicial y no vuelven a modificarlo al reejecutar.
 INSERT INTO movimientos
     (tipo, id_producto, cantidad, motivo, fecha, referencia, id_usuario)
 SELECT datos.tipo, p.id_producto, datos.cantidad, datos.motivo,
