@@ -139,6 +139,7 @@ final class AccionesProductosInventario {
             ventana.setTitle("Editar Producto");
             ventana.setScene(new Scene(raiz));
             ventana.initModality(Modality.APPLICATION_MODAL);
+            ventana.setMaximized(true);
             ventana.showAndWait();
             // Actualizamos la tabla al cerrar, por si el producto fue modificado
             recargarInventario.run();

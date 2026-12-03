@@ -4,6 +4,7 @@ import com.cabrera.inventario.dao.UsuarioDAO;
 import com.cabrera.inventario.dao.UsuarioDAOImp;
 import com.cabrera.inventario.models.Usuario;
 import com.cabrera.inventario.util.UtilidadSeguridad;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -66,8 +67,9 @@ public class LoginController {
                 ventanaActual.setTitle("Sistema de Inventarios - Menú Principal");
                 ventanaActual.setResizable(true);
                 ventanaActual.setScene(nuevaEscena);
-                ventanaActual.centerOnScreen();
+                ventanaActual.setMaximized(false);
                 ventanaActual.show();
+                Platform.runLater(() -> ventanaActual.setMaximized(true));
 
             } catch (IOException e) {
                 e.printStackTrace();
@@ -120,7 +122,8 @@ public class LoginController {
             modal.setTitle("Cuenta de Acceso");
             modal.setScene(new Scene(raiz));
             modal.initModality(javafx.stage.Modality.APPLICATION_MODAL);
-            modal.setResizable(false);
+            modal.setResizable(true);
+            modal.setMaximized(true);
             modal.showAndWait();
         } catch (IOException e) {
             mostrarAlerta("Error", "No se pudo abrir la ventana de cuentas.", Alert.AlertType.ERROR);

@@ -4,6 +4,7 @@ import com.cabrera.inventario.dao.*;
 import com.cabrera.inventario.models.*;
 import com.cabrera.inventario.util.OrdenadorGenerico;
 import com.cabrera.inventario.util.ServicioArchivosInventario;
+import javafx.application.Platform;
 import javafx.collections.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -132,6 +133,7 @@ public class MenuPrincipalController {
             // Hacemos que sea una ventana modal
             ventanaNuevoProducto.initModality(Modality.APPLICATION_MODAL);
             ventanaNuevoProducto.setResizable(true);
+            ventanaNuevoProducto.setMaximized(true);
 
             // Mostramos la ventana
             ventanaNuevoProducto.showAndWait();
@@ -160,6 +162,7 @@ public class MenuPrincipalController {
             ventanaProveedores.setScene(new Scene(raiz));
             ventanaProveedores.initModality(Modality.APPLICATION_MODAL);
             ventanaProveedores.setResizable(true);
+            ventanaProveedores.setMaximized(true);
             ventanaProveedores.showAndWait();
 
         } catch (IOException e) {
@@ -183,6 +186,7 @@ public class MenuPrincipalController {
             ventana.setScene(new Scene(raiz));
             ventana.initModality(Modality.APPLICATION_MODAL);
             ventana.setResizable(true);
+            ventana.setMaximized(true);
             ventana.showAndWait();
             cargarDatosTabla();
         } catch (IOException excepcion) {
@@ -243,9 +247,11 @@ public class MenuPrincipalController {
             ventanaActual.setResizable(true);
             ventanaActual.setScene(new Scene(raiz, 780, 560));
             ventanaActual.setTitle("Inicio de Sesión");
-            ventanaActual.centerOnScreen();
+            ventanaActual.setMaximized(false);
+            ventanaActual.show();
             // Confirmamos la operación después de regresar a la pantalla de inicio de sesión
             mostrarAlerta("Sesión cerrada", "Has cerrado sesión exitosamente.", Alert.AlertType.INFORMATION);
+            Platform.runLater(() -> ventanaActual.setMaximized(true));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -279,6 +285,7 @@ public class MenuPrincipalController {
             ventana.setTitle("Dashboard de Inventario");
             ventana.setScene(new Scene(raiz));
             ventana.initModality(Modality.APPLICATION_MODAL);
+            ventana.setMaximized(true);
             ventana.showAndWait();
         } catch (IOException e) {
             mostrarAlerta("Error", "No se pudo abrir el Dashboard: " + e.getMessage(), Alert.AlertType.ERROR);

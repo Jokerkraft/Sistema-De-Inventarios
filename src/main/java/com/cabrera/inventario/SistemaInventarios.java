@@ -1,6 +1,7 @@
 package com.cabrera.inventario;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -29,5 +30,6 @@ public class SistemaInventarios extends Application {
         stage.setMinHeight(520);
         stage.setResizable(true);
         stage.show();
+        Platform.runLater(() -> stage.setMaximized(true));
     }
 }
