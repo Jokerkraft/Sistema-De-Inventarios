@@ -31,6 +31,18 @@ class ServicioArchivosInventarioTest {
     }
 
     @Test
+    void exportaCsvConBomUtf8ParaConservarAcentosEnExcel() throws IOException {
+        Path archivo = carpetaTemporal.resolve("inventario.csv");
+        Producto producto = new Producto(0, "COD-1", "Mouse inalámbrico", "Descripción", 12.5, 20.0, 8);
+
+        new ServicioArchivosInventario().exportar(archivo, List.of(producto));
+
+        String contenido = java.nio.file.Files.readString(archivo, java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(contenido.startsWith("\uFEFFcodigo,nombre,descripcion"));
+        assertTrue(contenido.contains("Mouse inalámbrico,Descripción"));
+    }
+
+    @Test
     // Verifica el mismo flujo de catálogo y auditoría usando JSON.
     void importaYExportaJsonYAuditaElStock() throws IOException {
         verificarImportacion("json");
