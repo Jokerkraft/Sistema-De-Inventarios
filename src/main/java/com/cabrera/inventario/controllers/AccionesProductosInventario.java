@@ -138,7 +138,9 @@ final class AccionesProductosInventario {
             Stage ventana = new Stage();
             ventana.setTitle("Editar Producto");
             ventana.setScene(new Scene(raiz));
+            ventana.initOwner(tablaProductos.getScene().getWindow());
             ventana.initModality(Modality.APPLICATION_MODAL);
+            ventana.setResizable(true);
             ventana.showAndWait();
             // Actualizamos la tabla al cerrar, por si el producto fue modificado
             recargarInventario.run();

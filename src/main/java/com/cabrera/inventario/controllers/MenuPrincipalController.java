@@ -130,6 +130,7 @@ public class MenuPrincipalController {
             ventanaNuevoProducto.setScene(new Scene(raiz));
 
             // Hacemos que sea una ventana modal
+            ventanaNuevoProducto.initOwner(((Node) event.getSource()).getScene().getWindow());
             ventanaNuevoProducto.initModality(Modality.APPLICATION_MODAL);
             ventanaNuevoProducto.setResizable(true);
 
@@ -159,6 +160,7 @@ public class MenuPrincipalController {
             Stage ventanaProveedores = new Stage();
             ventanaProveedores.setTitle("Proveedores");
             ventanaProveedores.setScene(new Scene(raiz));
+            ventanaProveedores.initOwner(((Node) event.getSource()).getScene().getWindow());
             ventanaProveedores.initModality(Modality.APPLICATION_MODAL);
             ventanaProveedores.setResizable(true);
             ventanaProveedores.showAndWait();
@@ -182,6 +184,7 @@ public class MenuPrincipalController {
             Stage ventana = new Stage();
             ventana.setTitle("Movimientos de Inventario");
             ventana.setScene(new Scene(raiz));
+            ventana.initOwner(((Node) event.getSource()).getScene().getWindow());
             ventana.initModality(Modality.APPLICATION_MODAL);
             ventana.setResizable(true);
             ventana.showAndWait();
@@ -279,7 +282,9 @@ public class MenuPrincipalController {
             Stage ventana = new Stage();
             ventana.setTitle("Dashboard de Inventario");
             ventana.setScene(new Scene(raiz));
+            ventana.initOwner(((Node) event.getSource()).getScene().getWindow());
             ventana.initModality(Modality.APPLICATION_MODAL);
+            ventana.setResizable(true);
             ventana.showAndWait();
         } catch (IOException e) {
             mostrarAlerta("Error", "No se pudo abrir el Dashboard: " + e.getMessage(), Alert.AlertType.ERROR);

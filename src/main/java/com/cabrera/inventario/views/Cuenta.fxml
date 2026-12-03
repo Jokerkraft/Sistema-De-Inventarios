@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import java.net.URL?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
@@ -17,6 +18,9 @@
            style="-fx-background-color: linear-gradient(to bottom right, #dbeafe, #eef2ff 55%, #e0e7ff);"
            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.cabrera.inventario.controllers.CuentaController">
+    <stylesheets>
+        <URL value="@Cuenta.css" />
+    </stylesheets>
     <children>
         <VBox maxHeight="660.0" maxWidth="490.0" spacing="0.0"
               style="-fx-background-color: white; -fx-background-radius: 20; -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.18), 26, 0.16, 0, 10);">
@@ -59,115 +63,107 @@
                         </Label>
                         <TabPane fx:id="tabPaneCuentas" tabClosingPolicy="UNAVAILABLE"
                                  prefHeight="490.0" VBox.vgrow="ALWAYS"
-                                 style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #e2e8f0; -fx-border-radius: 10; -fx-tab-min-width: 175px;">
+                                 styleClass="account-tabs">
                             <tabs>
                                 <Tab text="Crear cuenta">
-                                    <VBox spacing="9.0" style="-fx-background-color: white;">
+                                    <VBox spacing="9.0" styleClass="account-form">
                                         <padding>
                                             <Insets top="15.0" right="17.0" bottom="16.0" left="17.0" />
                                         </padding>
                                         <children>
                                             <Label text="Registra un nuevo usuario"
-                                                   textFill="#0f172a">
+                                                   textFill="#0f172a" styleClass="form-title">
                                                 <font><Font name="System Bold" size="16.0" /></font>
                                             </Label>
                                             <Label text="Las cuentas nuevas tendrán acceso de operador."
                                                    textFill="#64748b"
-                                                   style="-fx-font-size: 11px;" />
+                                                   styleClass="form-description" />
 
                                             <VBox spacing="5.0">
-                                                <Label text="Nombre completo" textFill="#334155">
+                                                <Label text="Nombre completo" textFill="#334155" styleClass="field-label">
                                                     <font><Font name="System Bold" size="11.0" /></font>
                                                 </Label>
                                                 <TextField fx:id="txtRegNombre" promptText="Ej. María López"
-                                                           prefHeight="37.0"
-                                                           style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 8 11;" />
+                                                           prefHeight="40.0" styleClass="account-field" />
                                             </VBox>
                                             <VBox spacing="5.0">
-                                                <Label text="Nombre de usuario" textFill="#334155">
+                                                <Label text="Nombre de usuario" textFill="#334155" styleClass="field-label">
                                                     <font><Font name="System Bold" size="11.0" /></font>
                                                 </Label>
                                                 <TextField fx:id="txtRegUsuario" promptText="Ej. mlopez"
-                                                           prefHeight="37.0"
-                                                           style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 8 11;" />
+                                                           prefHeight="40.0" styleClass="account-field" />
                                             </VBox>
                                             <VBox spacing="5.0">
-                                                <Label text="Contraseña" textFill="#334155">
+                                                <Label text="Contraseña" textFill="#334155" styleClass="field-label">
                                                     <font><Font name="System Bold" size="11.0" /></font>
                                                 </Label>
                                                 <PasswordField fx:id="txtRegContrasena"
                                                                promptText="Mínimo 6 caracteres"
-                                                               prefHeight="37.0"
-                                                               style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 8 11;" />
+                                                               prefHeight="40.0" styleClass="account-field" />
                                             </VBox>
                                             <VBox spacing="5.0">
-                                                <Label text="Confirmar contraseña" textFill="#334155">
+                                                <Label text="Confirmar contraseña" textFill="#334155" styleClass="field-label">
                                                     <font><Font name="System Bold" size="11.0" /></font>
                                                 </Label>
                                                 <PasswordField fx:id="txtRegConfirmar"
                                                                promptText="Escribe de nuevo la contraseña"
-                                                               prefHeight="37.0"
-                                                               style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 8 11;" />
+                                                               prefHeight="40.0" styleClass="account-field" />
                                             </VBox>
                                             <Button maxWidth="Infinity" onAction="#registrarCuenta"
-                                                    prefHeight="42.0" text="Crear cuenta"
-                                                    style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;" />
+                                                    prefHeight="44.0" text="Crear cuenta"
+                                                    styleClass="account-primary-button" />
                                         </children>
                                     </VBox>
                                 </Tab>
-                                <Tab text="Recuperar contraseña">
-                                    <VBox spacing="9.0" style="-fx-background-color: white;">
+                                <Tab text="Cambiar contraseña">
+                                    <VBox spacing="9.0" styleClass="account-form">
                                         <padding>
                                             <Insets top="15.0" right="17.0" bottom="16.0" left="17.0" />
                                         </padding>
                                         <children>
                                             <Label text="Restablece tu contraseña"
-                                                   textFill="#0f172a">
+                                                   textFill="#0f172a" styleClass="form-title">
                                                 <font><Font name="System Bold" size="16.0" /></font>
                                             </Label>
                                             <Label text="Confirma los datos registrados para continuar."
                                                    textFill="#64748b"
-                                                   style="-fx-font-size: 11px;" />
+                                                   styleClass="form-description" />
 
                                             <VBox spacing="5.0">
-                                                <Label text="Nombre de usuario" textFill="#334155">
+                                                <Label text="Nombre de usuario" textFill="#334155" styleClass="field-label">
                                                     <font><Font name="System Bold" size="11.0" /></font>
                                                 </Label>
                                                 <TextField fx:id="txtRecUsuario"
                                                            promptText="Tu usuario registrado"
-                                                           prefHeight="37.0"
-                                                           style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 8 11;" />
+                                                           prefHeight="40.0" styleClass="account-field" />
                                             </VBox>
                                             <VBox spacing="5.0">
-                                                <Label text="Nombre completo registrado" textFill="#334155">
+                                                <Label text="Nombre completo registrado" textFill="#334155" styleClass="field-label">
                                                     <font><Font name="System Bold" size="11.0" /></font>
                                                 </Label>
                                                 <TextField fx:id="txtRecNombre"
                                                            promptText="Debe coincidir con tu cuenta"
-                                                           prefHeight="37.0"
-                                                           style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 8 11;" />
+                                                           prefHeight="40.0" styleClass="account-field" />
                                             </VBox>
                                             <VBox spacing="5.0">
-                                                <Label text="Nueva contraseña" textFill="#334155">
+                                                <Label text="Nueva contraseña" textFill="#334155" styleClass="field-label">
                                                     <font><Font name="System Bold" size="11.0" /></font>
                                                 </Label>
                                                 <PasswordField fx:id="txtRecNuevaContrasena"
                                                                promptText="Mínimo 6 caracteres"
-                                                               prefHeight="37.0"
-                                                               style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 8 11;" />
+                                                               prefHeight="40.0" styleClass="account-field" />
                                             </VBox>
                                             <VBox spacing="5.0">
-                                                <Label text="Confirmar nueva contraseña" textFill="#334155">
+                                                <Label text="Confirmar nueva contraseña" textFill="#334155" styleClass="field-label">
                                                     <font><Font name="System Bold" size="11.0" /></font>
                                                 </Label>
                                                 <PasswordField fx:id="txtRecConfirmar"
                                                                promptText="Escribe de nuevo la contraseña"
-                                                               prefHeight="37.0"
-                                                               style="-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #dbe3ee; -fx-border-radius: 8; -fx-padding: 8 11;" />
+                                                               prefHeight="40.0" styleClass="account-field" />
                                             </VBox>
                                             <Button maxWidth="Infinity" onAction="#restablecerContrasena"
-                                                    prefHeight="42.0" text="Actualizar contraseña"
-                                                    style="-fx-background-color: #059669; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;" />
+                                                    prefHeight="44.0" text="Actualizar contraseña"
+                                                    styleClass="account-primary-button" />
                                         </children>
                                     </VBox>
                                 </Tab>

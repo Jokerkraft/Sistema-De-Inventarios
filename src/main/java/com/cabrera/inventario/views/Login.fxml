@@ -13,7 +13,7 @@
 <?import javafx.scene.text.Font?>
 
 <StackPane minHeight="0.0" minWidth="0.0" prefHeight="600.0" prefWidth="900.0"
-           style="-fx-background-color: linear-gradient(to bottom right, #dbeafe, #eef2ff 55%, #e0e7ff);"
+           style="-fx-background-color: #e8edf4;"
            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.cabrera.inventario.controllers.LoginController">
     <children>

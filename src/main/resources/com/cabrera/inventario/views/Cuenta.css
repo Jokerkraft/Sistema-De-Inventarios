@@ -1,0 +1,95 @@
+.account-tabs {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 12;
+    -fx-tab-min-width: 190px;
+    -fx-tab-min-height: 42px;
+}
+
+.account-tabs > .tab-header-area {
+    -fx-padding: 7 7 10 7;
+    -fx-background-color: transparent;
+}
+
+.account-tabs > .tab-header-area > .tab-header-background {
+    -fx-background-color: #f1f5f9;
+    -fx-background-radius: 10;
+}
+
+.account-tabs > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-padding: 9 14;
+}
+
+.account-tabs > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: white;
+    -fx-border-color: #dbeafe;
+    -fx-border-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.10), 7, 0.12, 0, 2);
+}
+
+.account-tabs .tab-label {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.account-tabs .tab:selected .tab-label {
+    -fx-text-fill: #1d4ed8;
+}
+
+.account-tabs > .tab-content-area {
+    -fx-background-color: white;
+    -fx-background-radius: 0 0 10 10;
+}
+
+.account-form {
+    -fx-background-color: white;
+}
+
+.form-title {
+    -fx-font-size: 16px;
+}
+
+.form-description {
+    -fx-font-size: 11px;
+}
+
+.field-label {
+    -fx-font-size: 11px;
+}
+
+.account-field {
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 9;
+    -fx-border-color: #dbe3ee;
+    -fx-border-radius: 9;
+    -fx-padding: 9 12;
+    -fx-font-size: 12px;
+}
+
+.account-field:focused {
+    -fx-background-color: white;
+    -fx-border-color: #60a5fa;
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.13), 7, 0.12, 0, 1);
+}
+
+.account-primary-button {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 9;
+    -fx-cursor: hand;
+}
+
+.account-primary-button:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+.account-primary-button:pressed {
+    -fx-background-color: #1e40af;
+}

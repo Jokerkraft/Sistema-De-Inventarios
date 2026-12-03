@@ -28,6 +28,7 @@ public class SistemaInventarios extends Application {
         stage.setMinWidth(680);
         stage.setMinHeight(520);
         stage.setResizable(true);
+        stage.setMaximized(true);
         stage.show();
     }
 }

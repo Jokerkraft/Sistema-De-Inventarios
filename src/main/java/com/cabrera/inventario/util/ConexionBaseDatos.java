@@ -29,7 +29,11 @@ public class ConexionBaseDatos {
             this.conexion = DriverManager.getConnection(url, usuario, contrasena);
             System.out.println("Conexión exitosa a la base de datos");
         } catch (SQLException e) {
-            System.err.println("Conexión fallida a la base de datos: " + e.getMessage());
+            System.err.println("Conexión fallida a la base de datos");
+            System.err.println("Mensaje: " + e.getMessage());
+            System.err.println("Código SQL: " + e.getErrorCode());
+            System.err.println("Estado SQL: " + e.getSQLState());
+            e.printStackTrace();
         }
     }
 
@@ -63,7 +67,7 @@ public class ConexionBaseDatos {
     // Devuelve la conexión abierta o informa si la configuración no permitió conectarse
     public Connection obtenerConexion() {
         if (conexion == null) {
-            throw new IllegalStateException("No hay conexión con la base de datos. Revisa database.properties y MySQL");
+            throw new IllegalStateException("No hay conexión con la base de datos. Revise database.properties y MySQL");
         }
         return conexion;
     }

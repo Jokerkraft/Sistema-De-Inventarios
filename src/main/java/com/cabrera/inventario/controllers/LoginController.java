@@ -100,16 +100,16 @@ public class LoginController {
 
     @FXML
     void abrirRegistroCuenta(ActionEvent event) {
-        abrirModalCuenta(0);
+        abrirModalCuenta(0, event);
     }
 
     @FXML
     void abrirRecuperarContrasena(ActionEvent event) {
-        abrirModalCuenta(1);
+        abrirModalCuenta(1, event);
     }
 
     // Abre la ventana de cuenta en la pestaña solicitada y espera su cierre.
-    private void abrirModalCuenta(int pestana) {
+    private void abrirModalCuenta(int pestana, ActionEvent event) {
         try {
             FXMLLoader cargador = new FXMLLoader(getClass().getResource("/com/cabrera/inventario/views/Cuenta.fxml"));
             Parent raiz = cargador.load();
@@ -119,8 +119,11 @@ public class LoginController {
             Stage modal = new Stage();
             modal.setTitle("Cuenta de Acceso");
             modal.setScene(new Scene(raiz));
+            modal.initOwner(((Node) event.getSource()).getScene().getWindow());
             modal.initModality(javafx.stage.Modality.APPLICATION_MODAL);
-            modal.setResizable(false);
+            modal.setResizable(true);
+            modal.setMinWidth(680);
+            modal.setMinHeight(520);
             modal.showAndWait();
         } catch (IOException e) {
             mostrarAlerta("Error", "No se pudo abrir la ventana de cuentas.", Alert.AlertType.ERROR);
