@@ -35,10 +35,11 @@ que permite:
 - **Crear cuenta:** valida campos obligatorios, longitud mínima de contraseña,
   confirmación y unicidad de `username` mediante `UsuarioDAOImp.obtenerPorUsername()`.
   Las cuentas auto-registradas se crean activas con rol `OPERADOR` y contraseña
-  cifrada en SHA-1.
+  hasheada con SHA-1.
 - **Recuperar contraseña:** verifica que el `username` y el `nombreCompleto`
   coincidan con un registro existente antes de actualizar el nuevo hash SHA-1
   mediante `UsuarioDAOImp.actualizar()`.
+- La recuperación es local: no envía correo ni usa un código de verificación.
 
 ### Hash de contraseña
 
@@ -70,11 +71,16 @@ Interfaz: `PrecioStrategy`
 Implementaciones:
 
 1. `PrecioLocalStrategy`: aplica un multiplicador local de 1.16 al precio base.
-2. `PrecioAPIStrategy`: consulta FakeStoreAPI y usa el precio recibido como una
-   sugerencia; si la consulta falla, conserva el precio base.
+2. `PrecioAPIStrategy`: consulta el endpoint fijo
+   `https://fakestoreapi.com/products/1`, obtiene su propiedad `price` y usa
+   ese valor para calcular un factor de ajuste sobre el precio base:
+   `1 + (precioApi % 25) / 100`. No busca el producto por código ni obtiene
+   una cotización real del producto que se está registrando. Si la solicitud
+   falla o la respuesta no es exitosa, conserva el precio base.
 
 `NuevoProductoController` utiliza esta interfaz para calcular el precio sugerido
-sin acoplarse a una regla específica de cálculo.
+sin acoplarse a una regla específica de cálculo. La solicitud HTTP es síncrona,
+por lo que la interfaz espera mientras responde la API.
 
 ### 3.2 Data Access Object (DAO)
 
@@ -167,7 +173,14 @@ Ubicación: `controllers/`
 - `LoginController`: valida acceso, abre la gestión de cuentas y navega al menú principal.
 - `CuentaController`: gestiona el alta de usuarios y la recuperación de contraseñas.
 - `MenuPrincipalController`: carga productos, abre ventanas de alta, edición,
-  proveedores, movimientos y Dashboard; también elimina productos y cierra sesión.
+  proveedores, movimientos y Dashboard; también delega las acciones del catálogo
+  y la presentación de los diálogos de importación/exportación a clases auxiliares.
+  Al cerrar sesión regresa al login y confirma la operación.
+- `AccionesProductosInventario`: concentra búsqueda por código, edición y
+  eliminación de productos desde el menú.
+- `GestorArchivosInventarioUI`: configura los selectores de archivo y presenta
+  los resultados de importación y exportación; delega el procesamiento de datos
+  a `ServicioArchivosInventario`.
 - `DashboardController`: calcula KPIs y alimenta las gráficas (`PieChart` y `BarChart`).
 - `NuevoProductoController`: valida y registra productos; obtiene la estrategia de
   precio sugerido mediante `PrecioStrategyFactory`.
@@ -175,7 +188,7 @@ Ubicación: `controllers/`
   precios no negativos.
 - `ProveedoresController`: crea, modifica, lista y elimina proveedores.
 - `MovimientoController`: registra movimientos del usuario activo y muestra los
-  últimos 100 movimientos.
+  últimos 100 movimientos; incluye una acción para cerrar su ventana.
 
 ### Flujo principal
 
@@ -245,7 +258,7 @@ classDiagram
 - Registro de nuevas cuentas con rol `OPERADOR` y validación de duplicados.
 - Recuperación de contraseña mediante verificación de identidad y actualización en SHA-1.
 - Validación de campos vacíos.
-- Cierre de sesión que vuelve a la pantalla de acceso.
+- Cierre de sesión que vuelve a la pantalla de acceso y muestra una confirmación.
 - Salida completa de JavaFX.
 
 ### 6.2 Gestión de productos
@@ -256,6 +269,8 @@ classDiagram
 - Consulta opcional de un precio sugerido.
 - Edición de nombre, descripción y precios.
 - Eliminación con confirmación.
+- Búsqueda directa por código; el campo también admite lectores configurados
+  para escribir el código como teclado.
 
 El stock no se edita desde los formularios de alta o edición. Un producto nuevo
 inicia con cero existencias y las cantidades se ajustan mediante movimientos.
@@ -286,9 +301,19 @@ inicia con cero existencias y las cantidades se ajustan mediante movimientos.
 - El CSV usa los encabezados `codigo,nombre,descripcion,precioCompra,precioVenta,stockActual`.
 - El JSON usa un arreglo de objetos con esas mismas propiedades.
 - La importación valida los registros antes de guardarlos y actualiza productos
-  existentes por código.
+  existentes por código. Comprueba encabezados/estructura, campos requeridos,
+  códigos duplicados dentro del archivo, precios finitos no negativos y stock
+  no negativo antes de comenzar a guardar.
 - Cada diferencia de stock importada queda registrada como entrada o salida,
   con el usuario actual como responsable.
+- El servicio procesa productos individualmente; no es una única transacción
+  para todo el archivo. Si ocurre un error durante el procesamiento, puede haber
+  productos anteriores ya guardados.
+- La importación desde la interfaz requiere el rol `ADMIN`. La exportación está
+  disponible también para otros roles.
+- El archivo `demo/inventario_importacion.csv` es un ejemplo de importación:
+  actualiza `PROD-001` y agrega `IMP-DEMO-001` si aún no existe. Ejecutarlo más de
+  una vez actualiza el producto por código y no duplica el registro nuevo.
 
 ### 6.5 Gestión de proveedores
 
@@ -305,7 +330,19 @@ inicia con cero existencias y las cantidades se ajustan mediante movimientos.
 - Gráfica de barras (`BarChart`) que compara el volumen total de unidades en
   movimientos de `ENTRADA` frente a `SALIDA`.
 
-### 6.7 Funcionalidades aún no implementadas en la interfaz
+### 6.7 Datos de demostración
+
+- `database_demo_data.sql` agrega ocho proveedores de demostración y los
+  productos identificados con códigos `PROD-001` a `PROD-050`.
+- En una instalación nueva, `database_script.sql` agrega dos proveedores base;
+  al ejecutar después `database_demo_data.sql`, el total esperado es diez.
+- El script agrega movimientos de muestra asociados al usuario `admin`. Puede
+  ejecutarse nuevamente sin duplicar proveedores, productos ni movimientos;
+  los movimientos del script son historial de muestra y no cambian de nuevo el
+  stock al volver a ejecutarse.
+- Los datos se agregan y no borran productos de prueba cargados anteriormente.
+
+### 6.8 Funcionalidades aún no implementadas en la interfaz
 
 - CRUD de categorías y clientes.
 - Registro de compras y ventas con actualización automática del stock.
@@ -349,6 +386,8 @@ MySQL mediante Docker, o MySQL compatible instalado localmente.
 - `database_script.sql`: crea una base nueva ya normalizada.
 - `database_migration_normalizacion.sql`: transforma el esquema anterior;
   requiere respaldo porque elimina la tabla redundante `detalleproductos`.
+- `database_demo_data.sql`: agrega proveedores, productos `PROD-001` a
+  `PROD-050` y movimientos para demostración. Ejecutar después del script base.
 
 ## 8. Configuración y ejecución
 

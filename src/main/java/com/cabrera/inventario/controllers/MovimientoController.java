@@ -47,7 +47,7 @@ public class MovimientoController {
     // Acceso a productos y movimientos a través de la capa DAO
     private final ProductoDAO productoDAO = new ProductoDAOImpl();
     private final MovimientoInventarioDAO movimientoDAO = new MovimientoInventarioDAOImpl();
-    // Usuario autenticado recibido desde el menú principal.
+    // Usuario autenticado recibido desde el menú principal
     private Usuario usuarioActual;
 
     @FXML
@@ -117,7 +117,7 @@ public class MovimientoController {
         String motivo = txtMotivo.getText().trim();
 
         if (usuarioActual == null || producto == null || tipo == null || txtCantidad.getText().isBlank()) {
-            mostrarAlerta("Datos incompletos", "Selecciona un producto y tipo, e ingresa una cantidad.",
+            mostrarAlerta("Datos incompletos", "Seleccione un producto y tipo, e ingrese una cantidad.",
                     Alert.AlertType.WARNING);
             return;
         }
@@ -141,7 +141,7 @@ public class MovimientoController {
                 cargarProductos();
                 cargarMovimientos();
             } else {
-                mostrarAlerta("No se pudo registrar", "Verifica que el producto exista y que haya stock suficiente.",
+                mostrarAlerta("No se pudo registrar", "Verifique que el producto exista y que haya stock suficiente.",
                         Alert.AlertType.ERROR);
             }
         } catch (NumberFormatException excepcion) {

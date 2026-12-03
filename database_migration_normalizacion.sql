@@ -1,13 +1,10 @@
 USE sistema_inventarios;
 
--- Los totales y subtotales se calculan desde cantidad * precio_unitario.
 ALTER TABLE compras DROP COLUMN total;
 ALTER TABLE ventas
     DROP COLUMN total,
     MODIFY metodo_pago VARCHAR(50) NOT NULL DEFAULT 'EFECTIVO';
 
--- Verificación previa: cada detalle debe referenciar un producto existente.
--- Ambas consultas deben devolver 0 filas antes de continuar.
 SELECT dc.*
 FROM detalle_compras dc
 LEFT JOIN productos p ON p.codigo = dc.codigo_producto
@@ -18,12 +15,8 @@ FROM detalle_ventas dv
 LEFT JOIN productos p ON p.codigo = dv.codigo_producto
 WHERE p.id_producto IS NULL;
 
--- El catálogo normalizado usa productos como fuente única de precios y stock.
--- Solo elimina detalleproductos después de verificar que no contiene valores que
--- quieras conservar como historial; sus columnas duplican productos.
 DROP TABLE IF EXISTS detalleproductos;
 
--- DETALLES DE COMPRA: código comercial -> clave interna y clave compuesta.
 ALTER TABLE detalle_compras
     DROP FOREIGN KEY fk_detalle_compra_producto,
     ADD COLUMN id_producto INT NULL AFTER id_compra;
@@ -50,7 +43,6 @@ ALTER TABLE detalle_compras
         FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
         ON DELETE RESTRICT ON UPDATE CASCADE;
 
--- DETALLES DE VENTA: código comercial -> clave interna y clave compuesta.
 ALTER TABLE detalle_ventas
     DROP FOREIGN KEY fk_detalle_venta_producto,
     ADD COLUMN id_producto INT NULL AFTER id_venta;
@@ -77,7 +69,6 @@ ALTER TABLE detalle_ventas
         FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
         ON DELETE RESTRICT ON UPDATE CASCADE;
 
--- MOVIMIENTOS: código comercial -> clave interna.
 ALTER TABLE movimientos
     DROP FOREIGN KEY fk_movimiento_producto,
     ADD COLUMN id_producto INT NULL AFTER tipo;
@@ -94,7 +85,6 @@ ALTER TABLE movimientos
         FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
         ON UPDATE CASCADE ON DELETE RESTRICT;
 
--- Los nombres se alinean con el esquema nuevo.
 ALTER TABLE productos
     DROP FOREIGN KEY fk_producto_categoria,
     DROP FOREIGN KEY fk_producto_proveedor,
