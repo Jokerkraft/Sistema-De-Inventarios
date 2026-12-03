@@ -20,7 +20,7 @@ public class NuevoProductoController {
     @FXML private TextField txtDescripcion;
     @FXML private TextField txtPrecioBase;
 
-    //
+    // Selecciona la estrategia que obtiene el precio sugerido desde la API
     private final PrecioStrategy estrategiaPrecio =
             PrecioStrategyFactory.crearEstrategia(PrecioStrategyFactory.TipoEstrategia.API);
 
@@ -85,7 +85,7 @@ public class NuevoProductoController {
                 mostrarAlerta("Éxito", "El producto se ha registrado correctamente.", Alert.AlertType.INFORMATION);
                 cerrarVentana(event);
             } else {
-                mostrarAlerta("Error en Base de Datos", "No se pudo guardar. Verifica que el código no esté repetido.", Alert.AlertType.ERROR);
+                mostrarAlerta("Error en Base de Datos", "No se pudo guardar. Verifique que el código no esté repetido.", Alert.AlertType.ERROR);
             }
 
         } catch (NumberFormatException e) {

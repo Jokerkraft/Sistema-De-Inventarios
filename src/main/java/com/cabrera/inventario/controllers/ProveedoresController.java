@@ -152,7 +152,7 @@ public class ProveedoresController {
     void eliminarProveedor(ActionEvent event) {
         Proveedor seleccionado = tablaProveedores.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
-            mostrarAlerta("Advertencia", "Selecciona un proveedor antes de eliminar.", Alert.AlertType.WARNING);
+            mostrarAlerta("Advertencia", "Seleccione un proveedor antes de eliminar.", Alert.AlertType.WARNING);
             return;
         }
 
@@ -160,7 +160,7 @@ public class ProveedoresController {
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Confirmar eliminación");
         confirmacion.setHeaderText(null);
-        confirmacion.setContentText("¿Deseas eliminar al proveedor: " + seleccionado.getNombre() + "?");
+        confirmacion.setContentText("¿Desea eliminar al proveedor: " + seleccionado.getNombre() + "?");
 
         if (confirmacion.showAndWait().isPresent() && confirmacion.getResult().getButtonData().isDefaultButton()) {
             if (proveedorDAO.eliminar(seleccionado.getIdProveedor())) {

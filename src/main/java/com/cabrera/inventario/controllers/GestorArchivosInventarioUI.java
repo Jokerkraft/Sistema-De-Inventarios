@@ -59,18 +59,18 @@ final class GestorArchivosInventarioUI {
                 new FileChooser.ExtensionFilter("Archivo CSV", "*.csv"),
                 new FileChooser.ExtensionFilter("Archivo JSON", "*.json")
         );
-        // Proponemos un nombre inicial para el archivo de inventario.
+        // Proponemos un nombre inicial para el archivo de inventario
         selector.setInitialFileName("inventario.csv");
-        // Mostramos el selector asociado a la ventana del inventario.
+        // Mostramos el selector asociado a la ventana del inventario
         File archivo = selector.showSaveDialog(obtenerVentana());
         // Si el usuario cancela, no se realiza ninguna operación.
         if (archivo == null) {
             return;
         }
 
-        // Obtenemos la extensión correspondiente al filtro seleccionado.
+        // Obtenemos la extensión correspondiente al filtro seleccionado
         String extension = selector.getSelectedExtensionFilter().getExtensions().get(0).substring(1);
-        // Añadimos o corregimos la extensión si el nombre no termina con la elegida.
+        // Añadimos o corregimos la extensión si el nombre no termina con la elegida
         if (!archivo.getName().toLowerCase(Locale.ROOT).endsWith(extension)) {
             String nombre = archivo.getName();
             int punto = nombre.lastIndexOf('.');

@@ -38,13 +38,13 @@ public class MenuPrincipalController {
 
     // Instanciamos el DAO de productos
     private ProductoDAO productoDAO = new ProductoDAOImpl();
-    // Usuario autenticado que realiza operaciones y movimientos de inventario.
+    // Usuario autenticado que realiza operaciones y movimientos de inventario
     private Usuario usuarioActual;
-    // Servicio que centraliza la importación y exportación de archivos.
+    // Servicio que centraliza la importación y exportación de archivos
     private final ServicioArchivosInventario servicioArchivos = new ServicioArchivosInventario();
     private AccionesProductosInventario accionesProductos;
     private GestorArchivosInventarioUI gestorArchivos;
-    // Límite configurable para considerar un producto con existencias bajas.
+    // Límite configurable para considerar un producto con existencias bajas
     private static final int UMBRAL_STOCK_BAJO = 5;
 
     // Método que se ejecuta automáticamente al abrir la ventana
@@ -136,8 +136,7 @@ public class MenuPrincipalController {
             // Mostramos la ventana
             ventanaNuevoProducto.showAndWait();
 
-            // Cuando el usuario cierre esa ventana emergente, recargamos la tabla
-            // por si se guardó un producto nuevo.
+            // Cuando el usuario cierre esa ventana emergente, recargamos la tabla por si se guardó un producto nuevo
             cargarDatosTabla();
 
         } catch (IOException e) {
@@ -245,7 +244,7 @@ public class MenuPrincipalController {
             ventanaActual.setScene(new Scene(raiz, 780, 560));
             ventanaActual.setTitle("Inicio de Sesión");
             ventanaActual.centerOnScreen();
-            // Confirmamos la operación después de regresar a la pantalla de inicio de sesión.
+            // Confirmamos la operación después de regresar a la pantalla de inicio de sesión
             mostrarAlerta("Sesión cerrada", "Has cerrado sesión exitosamente.", Alert.AlertType.INFORMATION);
         } catch (IOException e) {
             e.printStackTrace();
