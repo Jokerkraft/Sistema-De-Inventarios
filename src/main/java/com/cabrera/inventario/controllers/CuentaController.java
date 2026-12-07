@@ -1,9 +1,9 @@
 package com.cabrera.inventario.controllers;
 
+import com.cabrera.inventario.services.AutenticacionService;
 import com.cabrera.inventario.dao.UsuarioDAO;
 import com.cabrera.inventario.dao.UsuarioDAOImp;
 import com.cabrera.inventario.models.Usuario;
-import com.cabrera.inventario.util.UtilidadSeguridad;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -33,6 +33,9 @@ public class CuentaController {
 
     // DAO compartido para consultar y actualizar cuentas de usuario
     private final UsuarioDAO usuarioDAO = new UsuarioDAOImp();
+
+    // Instancia del servicio de autenticacion
+    private final AutenticacionService autenticacionService = new AutenticacionService();
 
     // Permite abrir directamente la pestaña de registro (0) o recuperación (1)
     // Selecciona la pestaña solicitada desde la pantalla de inicio de sesión
@@ -65,8 +68,8 @@ public class CuentaController {
             return;
         }
 
-        // Por seguridad, las cuentas auto-registradas reciben rol OPERADOR
-        String hash = UtilidadSeguridad.encriptarSHA1(pass);
+        // Generamos el hash de la contraseña
+        String hash = autenticacionService.hashContrasena(pass);
         Usuario nuevo = new Usuario(0, nombre, username, hash, "OPERADOR", true);
 
         if (usuarioDAO.crear(nuevo)) {
@@ -100,12 +103,16 @@ public class CuentaController {
             return;
         }
 
-        usuario.setContrasena(UtilidadSeguridad.encriptarSHA1(nuevaPass));
-        if (usuarioDAO.actualizar(usuario)) {
-            mostrarAlerta("Contraseña actualizada", "Tu contraseña se restableció correctamente.", Alert.AlertType.INFORMATION);
+        String nuevoHash = autenticacionService.hashContrasena(nuevaPass);
+
+        // Actualizamos la contraseña en la base de datos
+        if (usuarioDAO.actualizarContrasena(usuario.getIdUsuario(), nuevoHash)) {
+            // Mostramos el mensaje de éxito
+                mostrarAlerta("Contraseña actualizada", "La contraseña ha sido actualizada correctamente.", Alert.AlertType.INFORMATION);
             cerrarVentana(event);
         } else {
-            mostrarAlerta("Error", "No se pudo actualizar la contraseña.", Alert.AlertType.ERROR);
+            // Mostramos el mensaje de error
+            mostrarAlerta("Error", "No se pudo actualizar la contraseña en la base de datos.", Alert.AlertType.ERROR);
         }
     }
 

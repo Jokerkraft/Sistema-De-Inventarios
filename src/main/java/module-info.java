@@ -5,7 +5,7 @@ module com.cabrera.inventario {
     requires java.sql;
     requires java.net.http;
     requires org.json;
-
+    requires jbcrypt;
 
     // Permite que FXMLLoader cree la aplicación y acceda a sus componentes.
     opens com.cabrera.inventario to javafx.fxml;
