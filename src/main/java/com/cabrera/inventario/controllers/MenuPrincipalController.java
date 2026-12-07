@@ -60,9 +60,12 @@ public class MenuPrincipalController {
         colPrecio.setCellValueFactory(new PropertyValueFactory<>("precioVenta"));
         colStock.setCellValueFactory(new PropertyValueFactory<>("stockActual"));
         accionesProductos = new AccionesProductosInventario(
-                productoDAO, tablaProductos, this::cargarDatosTabla, this::requiereAdministrador);
-        gestorArchivos = new GestorArchivosInventarioUI(
-                productoDAO, servicioArchivos, tablaProductos, () -> usuarioActual, this::requiereAdministrador);
+                productoDAO,
+                tablaProductos,
+                this::cargarDatosTabla,
+                this::requiereAdministrador,
+                navegacionService
+        );
 
         //Cargamos los datos desde MySQL a la tabla
         cargarDatosTabla();

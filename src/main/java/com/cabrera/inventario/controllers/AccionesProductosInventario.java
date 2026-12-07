@@ -1,16 +1,12 @@
 package com.cabrera.inventario.controllers;
 
+import com.cabrera.inventario.services.NavegacionService;
 import com.cabrera.inventario.dao.ProductoDAO;
 import com.cabrera.inventario.models.Producto;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.util.function.BooleanSupplier;
@@ -26,13 +22,14 @@ final class AccionesProductosInventario {
     private final Runnable recargarInventario;
     // Validación centralizada que permite continuar únicamente a usuarios administradores
     private final BooleanSupplier requiereAdministrador;
+    private final NavegacionService navegacionService;
 
     // Recibe las dependencias necesarias para ejecutar acciones sin duplicar la lógica del menú
     AccionesProductosInventario(
             ProductoDAO productoDAO,
             TableView<Producto> tablaProductos,
             Runnable recargarInventario,
-            BooleanSupplier requiereAdministrador) {
+            BooleanSupplier requiereAdministrador, NavegacionService navegacionService) {
         // Conservamos el acceso a la capa de datos de productos
         this.productoDAO = productoDAO;
         // Conservamos la tabla que presenta y selecciona los productos
@@ -41,6 +38,8 @@ final class AccionesProductosInventario {
         this.recargarInventario = recargarInventario;
         // Conservamos la comprobación de permisos definida por el controlador principal
         this.requiereAdministrador = requiereAdministrador;
+        // Conservamos el servicio de navegación
+        this.navegacionService = new NavegacionService();
     }
 
     // Busca un producto por código y selecciona su fila en la tabla
@@ -109,46 +108,44 @@ final class AccionesProductosInventario {
         }
     }
 
-    // Abre el formulario de edición del producto que se encuentra seleccionado
+
     void editarSeleccionado() {
-        // La edición está restringida a usuarios con permisos administrativos
+        // La edición está restringida a usuarios administradores
         if (!requiereAdministrador.getAsBoolean()) {
             return;
         }
 
-        // Obtenemos el producto que se enviará al formulario de edición
+        // Obtenemos el producto seleccionado
         Producto seleccionado = tablaProductos.getSelectionModel().getSelectedItem();
-        // Requerimos una fila seleccionada para poder cargar el formulario
+
         if (seleccionado == null) {
-            mostrarAlerta("Selección requerida", "Por favor, selecciona un producto de la tabla primero.",
-                    Alert.AlertType.WARNING);
+            mostrarAlerta(
+                    "Selección requerida",
+                    "Por favor, selecciona un producto de la tabla primero.",
+                    Alert.AlertType.WARNING
+            );
             return;
         }
 
         try {
-            // Cargamos el diseño de edición y obtenemos su controlador asociado
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource(
-                    "/com/cabrera/inventario/views/EditarProducto.fxml"));
-            Parent raiz = cargador.load();
-            EditarProductoController controlador = cargador.getController();
-            // Enviamos el producto seleccionado para que el formulario complete sus campos
-            controlador.cargarProducto(seleccionado);
+            navegacionService.abrirVentanaModal(
+                    "/com/cabrera/inventario/views/EditarProducto.fxml",
+                    "Editar Producto",
+                    tablaProductos.getScene().getWindow(),
+                    EditarProductoController.class,
+                    controlador -> controlador.cargarProducto(seleccionado)
+            );
 
-            // Preparamos una ventana modal que impide operar el menú hasta cerrar la edición
-            Stage ventana = new Stage();
-            ventana.setTitle("Editar Producto");
-            ventana.setScene(new Scene(raiz));
-            ventana.initOwner(tablaProductos.getScene().getWindow());
-            ventana.initModality(Modality.APPLICATION_MODAL);
-            ventana.setResizable(true);
-            ventana.showAndWait();
-            // Actualizamos la tabla al cerrar, por si el producto fue modificado
+            // Actualizamos la tabla al cerrar el formulario
             recargarInventario.run();
+
         } catch (IOException excepcion) {
-            // Registramos el error de carga para facilitar su diagnóstico
-            System.err.println("Error al abrir ventana de edición: " + excepcion.getMessage());
+            System.err.println(
+                    "Error al abrir ventana de edición: " + excepcion.getMessage()
+            );
         }
     }
+
 
     // Muestra un mensaje modal reutilizable para las acciones del catálogo
     private void mostrarAlerta(String titulo, String mensaje, Alert.AlertType tipo) {
