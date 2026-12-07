@@ -1,8 +1,8 @@
 package com.cabrera.inventario.controllers;
 
+import com.cabrera.inventario.services.InventarioService;
 import com.cabrera.inventario.dao.*;
 import com.cabrera.inventario.models.*;
-import com.cabrera.inventario.util.OrdenadorGenerico;
 import com.cabrera.inventario.util.ServicioArchivosInventario;
 import javafx.collections.*;
 import javafx.event.ActionEvent;
@@ -14,7 +14,6 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.*;
 
 import java.io.IOException;
-import java.util.Comparator;
 import java.util.List;
 
 // Coordina el inventario principal, los reportes y la navegación a otras ventanas
@@ -36,20 +35,22 @@ public class MenuPrincipalController {
     @FXML private Button btnEditar;
     @FXML private Button btnImportar;
 
-    // Instanciamos el DAO de productos
-    private ProductoDAO productoDAO = new ProductoDAOImpl();
+    // Instancias de servicios y DAOs
+    private final ProductoDAO productoDAO = new ProductoDAOImpl();
+    private final InventarioService inventarioService = new InventarioService(productoDAO);
+
     // Usuario autenticado que realiza operaciones y movimientos de inventario.
     private Usuario usuarioActual;
+
     // Servicio que centraliza la importación y exportación de archivos.
     private final ServicioArchivosInventario servicioArchivos = new ServicioArchivosInventario();
     private AccionesProductosInventario accionesProductos;
     private GestorArchivosInventarioUI gestorArchivos;
-    // Límite configurable para considerar un producto con existencias bajas.
-    private static final int UMBRAL_STOCK_BAJO = 5;
 
     // Método que se ejecuta automáticamente al abrir la ventana
     @FXML
     public void initialize() {
+
         // Enlazamos las columnas con los atributos exactos de la clase 'Producto'
         colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
@@ -67,19 +68,17 @@ public class MenuPrincipalController {
         System.out.println("Menú principal inicializado y tabla cargada.");
     }
 
-    // Consulta, ordena y muestra el inventario junto con su alerta de existencias
+    // Carga los productos desde la base de datos y actualiza la tabla
     private void cargarDatosTabla() {
-        // Ordenamos la lista con Comparator para mostrar el inventario por nombre
-        List<Producto> listaNormal = OrdenadorGenerico.ordenar(
-                productoDAO.obtenerTodos(),
-                Comparator.comparing(Producto::getNombre, String.CASE_INSENSITIVE_ORDER)
-        );
 
-        // Con JavaFX convertirmos "ObservableList" para poder redibujar la tabla
-        ObservableList<Producto> listaObservable = FXCollections.observableArrayList(listaNormal);
+        List<Producto> listaNormal =
+                inventarioService.obtenerProductosOrdenados();
 
-        // Ingresamos los datos en la vista
+        ObservableList<Producto> listaObservable =
+                FXCollections.observableArrayList(listaNormal);
+
         tablaProductos.setItems(listaObservable);
+
         actualizarAlertaStock(listaNormal);
     }
 
@@ -103,15 +102,17 @@ public class MenuPrincipalController {
         boton.setManaged(esAdministrador);
     }
 
-    // Actualiza el aviso contando productos bajo el umbral configurado
-    private void actualizarAlertaStock(List<Producto> productos) {
-        long productosBajos = productos.stream()
-                .filter(producto -> producto.getStockActual() <= UMBRAL_STOCK_BAJO)
-                .count();
-        lblAlertaStock.setText(productosBajos == 0
-                ? "Sin alertas de stock bajo"
-                : productosBajos + " producto(s) con stock de " + UMBRAL_STOCK_BAJO + " o menos");
-    }
+        // Actualiza la alerta de stock bajo según los productos cargados
+        private void actualizarAlertaStock(List<Producto> productos) {
+
+            long productosBajos = inventarioService.contarProductosStockBajo(productos);
+            int umbral = inventarioService.obtenerUmbralStockBajo();
+
+            lblAlertaStock.setText(productosBajos == 0
+                    ? "Sin alertas de stock bajo"
+                    : productosBajos + " producto(s) con stock de "
+                    + umbral + " o menos");
+        }
 
     @FXML
     // Abre el formulario de alta y recarga el inventario al cerrar
