@@ -1,5 +1,6 @@
 package com.cabrera.inventario.controllers;
 
+import com.cabrera.inventario.services.NavegacionService;
 import com.cabrera.inventario.services.InventarioService;
 import com.cabrera.inventario.dao.*;
 import com.cabrera.inventario.models.*;
@@ -11,7 +12,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.stage.*;
+import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.util.List;
@@ -38,6 +39,7 @@ public class MenuPrincipalController {
     // Instancias de servicios y DAOs
     private final ProductoDAO productoDAO = new ProductoDAOImpl();
     private final InventarioService inventarioService = new InventarioService(productoDAO);
+    private final NavegacionService navegacionService = new NavegacionService();
 
     // Usuario autenticado que realiza operaciones y movimientos de inventario.
     private Usuario usuarioActual;
@@ -115,31 +117,19 @@ public class MenuPrincipalController {
         }
 
     @FXML
-    // Abre el formulario de alta y recarga el inventario al cerrar
+// Abre el formulario de alta y recarga el inventario al cerrar
     void abrirVentanaNuevoProducto(ActionEvent event) {
         if (!requiereAdministrador()) {
             return;
         }
+
         try {
-            // Cargamos el diseño de la nueva ventana
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource("/com/cabrera/inventario/views/NuevoProducto.fxml"));
-            Parent raiz = cargador.load();
+            navegacionService.abrirVentanaModal(
+                    "/com/cabrera/inventario/views/NuevoProducto.fxml",
+                    "Registrar Producto",
+                    ((Node) event.getSource()).getScene().getWindow()
+            );
 
-            // Creamos un nuevo escenario para la ventana emergente
-            Stage ventanaNuevoProducto = new Stage();
-            ventanaNuevoProducto.setTitle("Registrar Producto");
-            ventanaNuevoProducto.setScene(new Scene(raiz));
-
-            // Hacemos que sea una ventana modal
-            ventanaNuevoProducto.initOwner(((Node) event.getSource()).getScene().getWindow());
-            ventanaNuevoProducto.initModality(Modality.APPLICATION_MODAL);
-            ventanaNuevoProducto.setResizable(true);
-
-            // Mostramos la ventana
-            ventanaNuevoProducto.showAndWait();
-
-            // Cuando el usuario cierre esa ventana emergente, recargamos la tabla
-            // por si se guardó un producto nuevo.
             cargarDatosTabla();
 
         } catch (IOException e) {
@@ -154,47 +144,46 @@ public class MenuPrincipalController {
         if (!requiereAdministrador()) {
             return;
         }
-        try {
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource("/com/cabrera/inventario/views/Proveedores.fxml"));
-            Parent raiz = cargador.load();
 
-            Stage ventanaProveedores = new Stage();
-            ventanaProveedores.setTitle("Proveedores");
-            ventanaProveedores.setScene(new Scene(raiz));
-            ventanaProveedores.initOwner(((Node) event.getSource()).getScene().getWindow());
-            ventanaProveedores.initModality(Modality.APPLICATION_MODAL);
-            ventanaProveedores.setResizable(true);
-            ventanaProveedores.showAndWait();
+        try {
+            navegacionService.abrirVentanaModal(
+                    "/com/cabrera/inventario/views/Proveedores.fxml",
+                    "Proveedores",
+                    ((Node) event.getSource()).getScene().getWindow()
+            );
 
         } catch (IOException e) {
-            System.err.println("Error al abrir la ventana de proveedores: " + e.getMessage());
+            System.err.println("Error al abrir la ventana de proveedores: "
+                    + e.getMessage());
             e.printStackTrace();
         }
     }
+
 
     @FXML
     // Abre los movimientos y recarga el stock después de cerrar la ventana
     void abrirVentanaMovimientos(ActionEvent event) {
         try {
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource(
-                    "/com/cabrera/inventario/views/Movimientos.fxml"));
-            Parent raiz = cargador.load();
-            MovimientoController controlador = cargador.getController();
-            controlador.setUsuarioActual(usuarioActual);
+            navegacionService.abrirVentanaModal(
+                    "/com/cabrera/inventario/views/Movimientos.fxml",
+                    "Movimientos de Inventario",
+                    ((Node) event.getSource()).getScene().getWindow(),
+                    MovimientoController.class,
+                    controlador -> controlador.setUsuarioActual(usuarioActual)
+            );
 
-            Stage ventana = new Stage();
-            ventana.setTitle("Movimientos de Inventario");
-            ventana.setScene(new Scene(raiz));
-            ventana.initOwner(((Node) event.getSource()).getScene().getWindow());
-            ventana.initModality(Modality.APPLICATION_MODAL);
-            ventana.setResizable(true);
-            ventana.showAndWait();
             cargarDatosTabla();
+
         } catch (IOException excepcion) {
-            mostrarAlerta("Error", "No se pudo abrir la ventana de movimientos: "
-                    + excepcion.getMessage(), Alert.AlertType.ERROR);
+            mostrarAlerta(
+                    "Error",
+                    "No se pudo abrir la ventana de movimientos: "
+                            + excepcion.getMessage(),
+                    Alert.AlertType.ERROR
+            );
         }
     }
+
 
     @FXML
     // Guarda el inventario en el formato seleccionado por el usuario
@@ -274,21 +263,25 @@ public class MenuPrincipalController {
     void editarProducto(ActionEvent event) {
         accionesProductos.editarSeleccionado();
     }
+
+
     @FXML
+// Abre el dashboard de inventario
     void abrirVentanaDashboard(ActionEvent event) {
         try {
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource("/com/cabrera/inventario/views/Dashboard.fxml"));
-            Parent raiz = cargador.load();
+            navegacionService.abrirVentanaModal(
+                    "/com/cabrera/inventario/views/Dashboard.fxml",
+                    "Dashboard de Inventario",
+                    ((Node) event.getSource()).getScene().getWindow()
+            );
 
-            Stage ventana = new Stage();
-            ventana.setTitle("Dashboard de Inventario");
-            ventana.setScene(new Scene(raiz));
-            ventana.initOwner(((Node) event.getSource()).getScene().getWindow());
-            ventana.initModality(Modality.APPLICATION_MODAL);
-            ventana.setResizable(true);
-            ventana.showAndWait();
         } catch (IOException e) {
-            mostrarAlerta("Error", "No se pudo abrir el Dashboard: " + e.getMessage(), Alert.AlertType.ERROR);
+            mostrarAlerta(
+                    "Error",
+                    "No se pudo abrir el Dashboard: " + e.getMessage(),
+                    Alert.AlertType.ERROR
+            );
         }
     }
+
 }
