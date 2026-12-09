@@ -1,7 +1,6 @@
 package com.cabrera.inventario.controllers;
 
-import com.cabrera.inventario.dao.ProductoDAO;
-import com.cabrera.inventario.dao.ProductoDAOImpl;
+import com.cabrera.inventario.services.ProductoService;
 import com.cabrera.inventario.models.Producto;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -18,9 +17,8 @@ public class EditarProductoController {
     @FXML private TextField txtDescripcion;
     @FXML private TextField txtPrecio;
 
-    // DAO encargado de persistir las modificaciones del catálogo
-    // Instanciamos el DAO
-    private ProductoDAO productoDAO = new ProductoDAOImpl();
+    // Gestiona las operaciones de productos
+    private final ProductoService productoService = new ProductoService();
     // Conserva el producto seleccionado para conocer su identificador y stock
     private Producto productoActual;
 
@@ -60,7 +58,7 @@ public class EditarProductoController {
                     productoActual.getPrecioCompra(), precio, productoActual.getStockActual());
 
             // Llamamos al método actualizar del DAO
-            if (productoDAO.actualizar(productoEditado)) {
+            if (productoService.actualizar(productoEditado)) {
                 mostrarAlerta("Éxito", "El producto se ha actualizado correctamente.", Alert.AlertType.INFORMATION);
                 cerrarVentana(event);
             } else {
