@@ -60,9 +60,9 @@
                     </children>
                 </HBox>
 
-                <VBox spacing="12.0" VBox.vgrow="ALWAYS">
+                <VBox spacing="8.0" VBox.vgrow="ALWAYS">
                     <padding>
-                        <Insets top="19.0" right="22.0" bottom="12.0" left="22.0" />
+                        <Insets top="10.0" right="22.0" bottom="8.0" left="22.0" />
                     </padding>
                     <children>
                         <Label text="Selecciona una opción" textFill="#334155">
@@ -80,18 +80,23 @@
                                         vbarPolicy="AS_NEEDED"
                                         style="-fx-background-color: transparent; -fx-background: transparent;">
                                         <content>
-                                            <VBox spacing="9.0" styleClass="account-form">
+                                            <VBox spacing="7.0" styleClass="account-form">
                                                 <padding>
-                                                    <Insets top="15.0" right="17.0" bottom="16.0"
-                                                        left="17.0" />
-                                                </padding>
-                                                <children>
+                                                    <Insets top="8.0" right="17.0" bottom="12.0"
+                                                            left="17.0" />
+                                                </padding>                                                <children>
+                                                <VBox spacing="4.0">
                                                     <Label text="Registra un nuevo usuario"
-                                                        textFill="#0f172a" styleClass="form-title">
-                                                        <font>
-                                                            <Font name="System Bold" size="16.0" />
-                                                        </font>
-                                                    </Label>
+                                                           visible="true"
+                                                           managed="true"
+                                                           style="-fx-text-fill: #0f172a; -fx-font-size: 16px; -fx-font-weight: bold;" />
+
+                                                    <Label text="Las cuentas nuevas tendrán acceso de operador."
+                                                           visible="true"
+                                                           managed="true"
+                                                           wrapText="true"
+                                                           style="-fx-text-fill: #64748b; -fx-font-size: 11px;" />
+                                                </VBox>
                                                     <Label
                                                         text="Las cuentas nuevas tendrán acceso de operador."
                                                         textFill="#64748b"
