@@ -1,7 +1,6 @@
 package com.cabrera.inventario.controllers;
 
-import com.cabrera.inventario.dao.ProveedorDAO;
-import com.cabrera.inventario.dao.ProveedorDAOImpl;
+import com.cabrera.inventario.services.ProveedorService;
 import com.cabrera.inventario.models.Proveedor;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -35,8 +34,8 @@ public class ProveedoresController {
     @FXML private TextField txtDireccion;
     @FXML private CheckBox chkActivo;
 
-    // DAO encargado de realizar las operaciones de persistencia de proveedores
-    private final ProveedorDAO proveedorDAO = new ProveedorDAOImpl();
+    // Servicio encargado de gestionar las operaciones de negocio de los proveedores
+    private final ProveedorService proveedorService = new ProveedorService();
 
     // Configura la tabla y carga los proveedores al abrir la ventana
     @FXML
@@ -61,9 +60,11 @@ public class ProveedoresController {
         });
     }
 
-    // Obtiene todos los proveedores y los muestra en la tabla
     private void cargarTabla() {
-        ObservableList<Proveedor> lista = FXCollections.observableArrayList(proveedorDAO.obtenerTodos());
+        ObservableList<Proveedor> lista = FXCollections.observableArrayList(
+                proveedorService.obtenerTodos()
+        );
+
         tablaProveedores.setItems(lista);
     }
 
@@ -88,11 +89,11 @@ public class ProveedoresController {
         tablaProveedores.getSelectionModel().clearSelection();
     }
 
-    // Guarda un proveedor nuevo o actualiza el proveedor que esté seleccionado
+
     @FXML
     void guardarProveedor(ActionEvent event) {
-        // El nombre es obligatorio y se eliminan espacios al inicio y al final.
         String nombre = txtNombre.getText() == null ? "" : txtNombre.getText().trim();
+
         if (nombre.isEmpty()) {
             mostrarAlerta("Validación", "El nombre del proveedor es obligatorio.", Alert.AlertType.WARNING);
             return;
@@ -100,9 +101,10 @@ public class ProveedoresController {
 
         Proveedor seleccionado = tablaProveedores.getSelectionModel().getSelectedItem();
 
+        Proveedor proveedor;
+
         if (seleccionado == null) {
-            // Crea un nuevo objeto con los datos capturados en el formulario
-            Proveedor nuevo = new Proveedor(
+            proveedor = new Proveedor(
                     0,
                     nombre,
                     txtContacto.getText() == null ? "" : txtContacto.getText().trim(),
@@ -111,35 +113,30 @@ public class ProveedoresController {
                     txtDireccion.getText() == null ? "" : txtDireccion.getText().trim(),
                     chkActivo.isSelected()
             );
+        } else {
+            seleccionado.setNombre(nombre);
+            seleccionado.setContacto(txtContacto.getText() == null ? "" : txtContacto.getText().trim());
+            seleccionado.setTelefono(txtTelefono.getText() == null ? "" : txtTelefono.getText().trim());
+            seleccionado.setEmail(txtEmail.getText() == null ? "" : txtEmail.getText().trim());
+            seleccionado.setDireccion(txtDireccion.getText() == null ? "" : txtDireccion.getText().trim());
+            seleccionado.setActivo(chkActivo.isSelected());
 
-            // Si se registra correctamente, limpia el formulario y recarga la tabla
-            if (proveedorDAO.crear(nuevo)) {
-                mostrarAlerta("Éxito", "Proveedor registrado correctamente.", Alert.AlertType.INFORMATION);
-                limpiarFormulario();
-                cargarTabla();
-            } else {
-                mostrarAlerta("Error", "No se pudo guardar el proveedor.", Alert.AlertType.ERROR);
-            }
-            return;
+            proveedor = seleccionado;
         }
 
-        // Actualiza el objeto seleccionado con los valores modificados
-        seleccionado.setNombre(nombre);
-        seleccionado.setContacto(txtContacto.getText() == null ? "" : txtContacto.getText().trim());
-        seleccionado.setTelefono(txtTelefono.getText() == null ? "" : txtTelefono.getText().trim());
-        seleccionado.setEmail(txtEmail.getText() == null ? "" : txtEmail.getText().trim());
-        seleccionado.setDireccion(txtDireccion.getText() == null ? "" : txtDireccion.getText().trim());
-        seleccionado.setActivo(chkActivo.isSelected());
+        if (proveedorService.guardar(proveedor)) {
+            String mensaje = seleccionado == null
+                    ? "Proveedor registrado correctamente."
+                    : "Proveedor actualizado correctamente.";
 
-        // Persiste los cambios y actualiza la vista si la operación fue exitosa
-        if (proveedorDAO.actualizar(seleccionado)) {
-            mostrarAlerta("Éxito", "Proveedor actualizado correctamente.", Alert.AlertType.INFORMATION);
+            mostrarAlerta("Éxito", mensaje, Alert.AlertType.INFORMATION);
             limpiarFormulario();
             cargarTabla();
         } else {
-            mostrarAlerta("Error", "No se pudo actualizar el proveedor.", Alert.AlertType.ERROR);
+            mostrarAlerta("Error", "No se pudo guardar el proveedor.", Alert.AlertType.ERROR);
         }
     }
+
 
     // Limpia la selección y deja el formulario listo para un proveedor nuevo
     @FXML
@@ -163,7 +160,7 @@ public class ProveedoresController {
         confirmacion.setContentText("¿Desea eliminar al proveedor: " + seleccionado.getNombre() + "?");
 
         if (confirmacion.showAndWait().isPresent() && confirmacion.getResult().getButtonData().isDefaultButton()) {
-            if (proveedorDAO.eliminar(seleccionado.getIdProveedor())) {
+            if (proveedorService.eliminar(seleccionado.getIdProveedor())) {
                 mostrarAlerta("Éxito", "Proveedor eliminado correctamente.", Alert.AlertType.INFORMATION);
                 limpiarFormulario();
                 cargarTabla();

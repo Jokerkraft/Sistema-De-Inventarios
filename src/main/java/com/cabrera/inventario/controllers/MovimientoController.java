@@ -1,9 +1,6 @@
 package com.cabrera.inventario.controllers;
 
-import com.cabrera.inventario.dao.MovimientoInventarioDAO;
-import com.cabrera.inventario.dao.MovimientoInventarioDAOImpl;
-import com.cabrera.inventario.dao.ProductoDAO;
-import com.cabrera.inventario.dao.ProductoDAOImpl;
+import com.cabrera.inventario.services.MovimientoService;
 import com.cabrera.inventario.models.MovimientoInventario;
 import com.cabrera.inventario.models.Producto;
 import com.cabrera.inventario.models.Usuario;
@@ -44,9 +41,8 @@ public class MovimientoController {
     @FXML private TableColumn<MovimientoInventario, String> colResponsable;
     @FXML private TableColumn<MovimientoInventario, String> colMotivo;
 
-    // Acceso a productos y movimientos a través de la capa DAO
-    private final ProductoDAO productoDAO = new ProductoDAOImpl();
-    private final MovimientoInventarioDAO movimientoDAO = new MovimientoInventarioDAOImpl();
+    // Acceso a las operaciones de productos y movimientos mediante el servicio
+    private final MovimientoService movimientoService = new MovimientoService();
     // Usuario autenticado recibido desde el menú principal
     private Usuario usuarioActual;
 
@@ -95,22 +91,23 @@ public class MovimientoController {
                 : usuario.getNombreCompleto() + " (" + usuario.getRol() + ")");
     }
 
-    // Actualiza el selector con los productos disponibles
     private void cargarProductos() {
-        List<Producto> productos = productoDAO.obtenerTodos();
+        List<Producto> productos = movimientoService.obtenerProductos();
         cmbProducto.setItems(FXCollections.observableArrayList(productos));
+
         if (!productos.isEmpty()) {
             cmbProducto.getSelectionModel().selectFirst();
         }
     }
 
-    // Consulta y muestra los últimos movimientos almacenados
     private void cargarMovimientos() {
-        tablaMovimientos.setItems(FXCollections.observableArrayList(movimientoDAO.obtenerRecientes(100)));
+        tablaMovimientos.setItems(FXCollections.observableArrayList(
+                movimientoService.obtenerMovimientosRecientes(100)
+        ));
     }
 
     @FXML
-    // Valida la captura y delega al DAO el ajuste transaccional del stock
+        // Valida la captura y delega el registro al servicio
     void registrarMovimiento() {
         Producto producto = cmbProducto.getValue();
         String tipo = cmbTipo.getValue();
@@ -133,7 +130,7 @@ public class MovimientoController {
             MovimientoInventario movimiento = new MovimientoInventario(
                     0, tipo, producto.getIdProducto(), cantidad, motivo, null, null, usuarioActual.getIdUsuario()
             );
-            if (movimientoDAO.registrarMovimiento(movimiento)) {
+            if (movimientoService.registrarMovimiento(movimiento)) {
                 mostrarAlerta("Movimiento registrado", "El stock y el historial se actualizaron correctamente.",
                         Alert.AlertType.INFORMATION);
                 txtCantidad.clear();

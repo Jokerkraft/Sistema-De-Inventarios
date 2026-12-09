@@ -1,9 +1,7 @@
 package com.cabrera.inventario.controllers;
 
-import com.cabrera.inventario.dao.UsuarioDAO;
-import com.cabrera.inventario.dao.UsuarioDAOImp;
-import com.cabrera.inventario.models.Usuario;
-import com.cabrera.inventario.util.UtilidadSeguridad;
+import com.cabrera.inventario.services.CuentaService;
+import com.cabrera.inventario.services.AutenticacionService;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -31,8 +29,8 @@ public class CuentaController {
     @FXML private PasswordField txtRecNuevaContrasena;
     @FXML private PasswordField txtRecConfirmar;
 
-    // DAO compartido para consultar y actualizar cuentas de usuario
-    private final UsuarioDAO usuarioDAO = new UsuarioDAOImp();
+    // Servicio encargado de las operaciones de cuenta.
+    private final CuentaService cuentaService = new CuentaService();
 
     // Permite abrir directamente la pestaña de registro (0) o recuperación (1)
     // Selecciona la pestaña solicitada desde la pantalla de inicio de sesión
@@ -41,7 +39,7 @@ public class CuentaController {
     }
 
     @FXML
-    // Valida los datos nuevos y crea la cuenta con el perfil OPERADOR
+    // Registra una cuenta nueva mediante el servicio de cuentas.
     void registrarCuenta(ActionEvent event) {
         String nombre = txtRegNombre.getText().trim();
         String username = txtRegUsuario.getText().trim();
@@ -49,36 +47,42 @@ public class CuentaController {
         String confirmar = txtRegConfirmar.getText();
 
         if (nombre.isEmpty() || username.isEmpty() || pass.isEmpty()) {
-            mostrarAlerta("Campos obligatorios", "Completa todos los datos para crear la cuenta.", Alert.AlertType.WARNING);
+            mostrarAlerta("Campos obligatorios",
+                    "Completa todos los datos para crear la cuenta.",
+                    Alert.AlertType.WARNING);
             return;
         }
+
         if (pass.length() < 6) {
-            mostrarAlerta("Contraseña débil", "La contraseña debe tener al menos 6 caracteres.", Alert.AlertType.WARNING);
+            mostrarAlerta("Contraseña débil",
+                    "La contraseña debe tener al menos 6 caracteres.",
+                    Alert.AlertType.WARNING);
             return;
         }
+
         if (!pass.equals(confirmar)) {
-            mostrarAlerta("Error de confirmación", "Las contraseñas no coinciden.", Alert.AlertType.WARNING);
-            return;
-        }
-        if (usuarioDAO.obtenerPorUsername(username) != null) {
-            mostrarAlerta("Usuario no disponible", "El nombre de usuario ya está registrado.", Alert.AlertType.ERROR);
+            mostrarAlerta("Error de confirmación",
+                    "Las contraseñas no coinciden.",
+                    Alert.AlertType.WARNING);
             return;
         }
 
-        // Por seguridad, las cuentas auto-registradas reciben rol OPERADOR
-        String hash = UtilidadSeguridad.encriptarSHA1(pass);
-        Usuario nuevo = new Usuario(0, nombre, username, hash, "OPERADOR", true);
-
-        if (usuarioDAO.crear(nuevo)) {
-            mostrarAlerta("Cuenta creada", "Usuario registrado correctamente. Ya puedes iniciar sesión.", Alert.AlertType.INFORMATION);
+        if (cuentaService.registrarCuenta(nombre, username, pass, confirmar)) {
+            mostrarAlerta("Cuenta creada",
+                    "Usuario registrado correctamente. Ya puedes iniciar sesión.",
+                    Alert.AlertType.INFORMATION);
             cerrarVentana(event);
         } else {
-            mostrarAlerta("Error", "No se pudo registrar el usuario en la base de datos.", Alert.AlertType.ERROR);
+            mostrarAlerta("Error de registro",
+                    "No se pudo registrar el usuario. Verifica que el nombre de usuario esté disponible.",
+                    Alert.AlertType.ERROR);
         }
     }
 
+
+
     @FXML
-    // Verifica la identidad declarada antes de guardar una contraseña nueva
+// Restablece la contraseña mediante el servicio de cuentas.
     void restablecerContrasena(ActionEvent event) {
         String username = txtRecUsuario.getText().trim();
         String nombre = txtRecNombre.getText().trim();
@@ -86,28 +90,33 @@ public class CuentaController {
         String confirmar = txtRecConfirmar.getText();
 
         if (username.isEmpty() || nombre.isEmpty() || nuevaPass.isEmpty()) {
-            mostrarAlerta("Campos obligatorios", "Completa todos los campos de verificación.", Alert.AlertType.WARNING);
+            mostrarAlerta("Campos obligatorios",
+                    "Completa todos los campos de verificación.",
+                    Alert.AlertType.WARNING);
             return;
         }
+
         if (nuevaPass.length() < 6 || !nuevaPass.equals(confirmar)) {
-            mostrarAlerta("Contraseña inválida", "Verifica que tenga al menos 6 caracteres y coincida.", Alert.AlertType.WARNING);
+            mostrarAlerta("Contraseña inválida",
+                    "Verifica que tenga al menos 6 caracteres y coincida.",
+                    Alert.AlertType.WARNING);
             return;
         }
 
-        Usuario usuario = usuarioDAO.obtenerPorUsername(username);
-        if (usuario == null || !usuario.getNombreCompleto().equalsIgnoreCase(nombre)) {
-            mostrarAlerta("Verificación fallida", "Los datos no coinciden con ninguna cuenta activa.", Alert.AlertType.ERROR);
-            return;
-        }
+        if (cuentaService.restablecerContrasena(
+                username, nombre, nuevaPass, confirmar)) {
 
-        usuario.setContrasena(UtilidadSeguridad.encriptarSHA1(nuevaPass));
-        if (usuarioDAO.actualizar(usuario)) {
-            mostrarAlerta("Contraseña actualizada", "Tu contraseña se restableció correctamente.", Alert.AlertType.INFORMATION);
+            mostrarAlerta("Contraseña actualizada",
+                    "La contraseña ha sido actualizada correctamente.",
+                    Alert.AlertType.INFORMATION);
             cerrarVentana(event);
         } else {
-            mostrarAlerta("Error", "No se pudo actualizar la contraseña.", Alert.AlertType.ERROR);
+            mostrarAlerta("Verificación fallida",
+                    "No se pudo verificar la cuenta o actualizar la contraseña.",
+                    Alert.AlertType.ERROR);
         }
     }
+
 
     @FXML
     // Cierra la ventana de administración de cuenta

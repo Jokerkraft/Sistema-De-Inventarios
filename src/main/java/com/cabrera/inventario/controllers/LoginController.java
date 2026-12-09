@@ -1,9 +1,7 @@
 package com.cabrera.inventario.controllers;
 
-import com.cabrera.inventario.dao.UsuarioDAO;
-import com.cabrera.inventario.dao.UsuarioDAOImp;
+import com.cabrera.inventario.services.AutenticacionService;
 import com.cabrera.inventario.models.Usuario;
-import com.cabrera.inventario.util.UtilidadSeguridad;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -21,11 +19,13 @@ public class LoginController {
 
     // Etiquetas @FXML que conectan las variables con el diseño del SceneBuilder
     // Controles vinculados por nombre con Login.fxml
-    @FXML private TextField txtUsuario;
-    @FXML private PasswordField txtContrasena;
+    @FXML
+    private TextField txtUsuario;
+    @FXML
+    private PasswordField txtContrasena;
 
-    // Instanciamos el DAO para conectar con MySQL
-    private UsuarioDAO usuarioDAO = new UsuarioDAOImp();
+    // Instancia del servicio de autenticacion
+    private final AutenticacionService autenticacionService = new AutenticacionService();
 
     @FXML
     // Valida las credenciales y abre el inventario cuando el acceso es correcto
@@ -39,19 +39,19 @@ public class LoginController {
             return;
         }
 
-        // Encriptamos la contraseña a SHA-1 antes de validarla
-        String contrasenaEncriptada = UtilidadSeguridad.encriptarSHA1(contrasenaPlana);
+        // Validamos las credenciales y obtenemos el usuario logueado
+        Usuario usuarioLogueado = autenticacionService.autenticar(nombreUsuario, contrasenaPlana);
 
-        // Consultamos la base de datos através del DAO
-        Usuario usuarioLogueado = usuarioDAO.autenticar(nombreUsuario, contrasenaEncriptada);
-
-        // Validamos el resultado y mostramos los mensajes
+        // Verificamos si las credenciales son validas
         if (usuarioLogueado != null) {
-            mostrarAlerta("Éxito", "Bienvenido al sistema, " + usuarioLogueado.getNombreCompleto(), Alert.AlertType.INFORMATION);
+            // Mostramos el mensaje de éxito
+            mostrarAlerta("Éxito", "Bienvenido al sistema, " + usuarioLogueado.getNombreCompleto(),
+                    Alert.AlertType.INFORMATION);
 
             try {
-                // Cargamos el diseño del Menú Principal
-                FXMLLoader cargador = new FXMLLoader(getClass().getResource("/com/cabrera/inventario/views/MenuPrincipal.fxml"));
+                // Cargamos el diseño del Menu Principal
+                FXMLLoader cargador = new FXMLLoader(
+                        getClass().getResource("/com/cabrera/inventario/views/MenuPrincipal.fxml"));
                 Parent raiz = cargador.load();
                 MenuPrincipalController controlador = cargador.getController();
                 controlador.setUsuarioActual(usuarioLogueado);
@@ -76,7 +76,8 @@ public class LoginController {
 
         } else {
             // Mostramos el mensaje del error en caso de que las credenciales sean invalidas
-            mostrarAlerta("Acceso Denegado", "Usuario o contraseña incorrectos. Verifique sus credenciales", Alert.AlertType.ERROR);
+            mostrarAlerta("Acceso Denegado", "Usuario o contraseña incorrectos. Verifique sus credenciales",
+                    Alert.AlertType.ERROR);
         }
     }
 
@@ -126,6 +127,7 @@ public class LoginController {
             modal.setMinHeight(520);
             modal.showAndWait();
         } catch (IOException e) {
+            e.printStackTrace();
             mostrarAlerta("Error", "No se pudo abrir la ventana de cuentas.", Alert.AlertType.ERROR);
         }
     }

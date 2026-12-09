@@ -59,7 +59,11 @@
 }
 
 .field-label {
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #334155;
+    -fx-opacity: 1.0;
+    -fx-text-overrun: clip;
 }
 
 .account-field {

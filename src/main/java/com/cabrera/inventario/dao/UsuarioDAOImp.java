@@ -20,34 +20,6 @@ public class UsuarioDAOImp implements UsuarioDAO{
                 resultado.getString("rol"), resultado.getBoolean("activo"));
     }
 
-    // Busca un usuario activo que coincida con el nombre y la contraseña recibidos.
-    @Override
-    public Usuario autenticar(String nombreUsuario, String contrasenaEncriptada) {
-        Usuario usuarioLogueado = null;
-        String consulta = "SELECT * FROM usuarios WHERE username = ? AND password = ? AND activo = TRUE";
-
-        // Obtenemos la conexión afuera del try para que Java NO la cierre automáticamente
-        Connection conexion = ConexionBaseDatos.obtenerInstancia().obtenerConexion();
-
-        // Ponemos el PreparedStatement en el try
-        try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-
-            sentencia.setString(1, nombreUsuario);
-            sentencia.setString(2, contrasenaEncriptada);
-
-            // El ResultSet también lo manejamos con su propio try
-            try (ResultSet resultado = sentencia.executeQuery()) {
-                if (resultado.next()) {
-                    usuarioLogueado = mapearUsuario(resultado);
-                }
-            }
-        } catch (SQLException excepcion) {
-            System.err.println("Error al autenticar en la base de datos: " + excepcion.getMessage());
-        }
-
-        return usuarioLogueado;
-    }
-
     // La contraseña recibida debe estar en SHA-1 antes de llamar a crear o actualizar
     @Override
     public boolean crear(Usuario entidad) {
@@ -122,4 +94,25 @@ public class UsuarioDAOImp implements UsuarioDAO{
             return null;
         }
     }
+
+
+@Override
+public boolean actualizarContrasena(int idUsuario, String nuevaContrasena) {
+
+    String sql = "UPDATE usuarios SET password = ? WHERE id_usuario = ?";
+
+    try (PreparedStatement sentencia = ConexionBaseDatos.obtenerInstancia()
+            .obtenerConexion().prepareStatement(sql)) {
+
+        sentencia.setString(1, nuevaContrasena);
+        sentencia.setInt(2, idUsuario);
+
+        return sentencia.executeUpdate() > 0;
+
+    } catch (SQLException excepcion) {
+        System.err.println("Error al actualizar contraseña: " + excepcion.getMessage());
+        return false;
+    }
+}
+
 }

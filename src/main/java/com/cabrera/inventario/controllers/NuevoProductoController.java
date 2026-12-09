@@ -1,6 +1,6 @@
 package com.cabrera.inventario.controllers;
 
-import com.cabrera.inventario.dao.*;
+import com.cabrera.inventario.services.ProductoService;
 import com.cabrera.inventario.factories.PrecioStrategyFactory;
 import com.cabrera.inventario.models.Producto;
 import com.cabrera.inventario.strategies.PrecioStrategy;
@@ -24,8 +24,8 @@ public class NuevoProductoController {
     private final PrecioStrategy estrategiaPrecio =
             PrecioStrategyFactory.crearEstrategia(PrecioStrategyFactory.TipoEstrategia.API);
 
-    // Instanciamos el DAO de productos para guardarlos en MySQL
-    private ProductoDAO productoDAO = new ProductoDAOImpl();
+    // Gestiona las operaciones de productos
+    private final ProductoService productoService = new ProductoService();
 
     @FXML
     // Obtiene una referencia de precio usando la estrategia configurada
@@ -68,20 +68,12 @@ public class NuevoProductoController {
                 return;
             }
 
-            // Validación de duplicados en la base de datos
-            for (Producto p: productoDAO.obtenerTodos()) {
-                if (p.getCodigo().equalsIgnoreCase(codigo) || p.getNombre().equalsIgnoreCase(nombre)) {
-                    mostrarAlerta("Producto Duplicado", "Ya existe un producto registrado con ese Código o Nombre.", Alert.AlertType.ERROR);
-                    return;
-                }
-            }
-
             // Creamos el objeto si pasa todas las validaciones
             // Las existencias se agregan después mediante un movimiento de entrada
             Producto nuevoProducto = new Producto(0, codigo, nombre, descripcion, precio, 0);
 
-            // Guardamos en la base de datos usando el DAO
-            if (productoDAO.crear(nuevoProducto)) {
+            // Guardamos en la base de datos usando el servicio
+            if (productoService.registrar(nuevoProducto)) {
                 mostrarAlerta("Éxito", "El producto se ha registrado correctamente.", Alert.AlertType.INFORMATION);
                 cerrarVentana(event);
             } else {
