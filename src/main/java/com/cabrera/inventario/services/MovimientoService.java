@@ -42,6 +42,11 @@ public class MovimientoService {
         return movimientoDAO.obtenerRecientes(limite);
     }
 
+    // Obtiene todos los movimientos registrados.
+    public List<MovimientoInventario> obtenerTodos() {
+        return movimientoDAO.obtenerTodos();
+    }
+
     // Valida y registra un movimiento de inventario.
     public boolean registrarMovimiento(MovimientoInventario movimiento) {
         if (movimiento == null
