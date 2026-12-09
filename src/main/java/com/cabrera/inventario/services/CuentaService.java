@@ -42,14 +42,16 @@ public class CuentaService {
             return false;
         }
 
-        if (usuarioDAO.obtenerPorUsername(username) != null) {
+        String nombreUsuario = username.trim();
+
+        if (usuarioDAO.obtenerPorUsername(nombreUsuario) != null) {
             return false;
         }
 
         String hash = autenticacionService.hashContrasena(contrasena);
 
         Usuario nuevo = new Usuario(
-                0, nombre.trim(), username.trim(), hash, "OPERADOR", true
+                0, nombre.trim(), nombreUsuario, hash, "OPERADOR", true
         );
 
         return usuarioDAO.crear(nuevo);

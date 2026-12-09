@@ -52,6 +52,18 @@ public class UsuarioService {
             return false;
         }
 
+        String nombreUsuario = usuario.getNombreUsuario().trim();
+
+        Usuario usuarioConMismoNombre = usuarioDAO.obtenerPorUsername(nombreUsuario);
+
+        if (usuarioConMismoNombre != null
+                && usuarioConMismoNombre.getIdUsuario() != usuario.getIdUsuario()) {
+            return false;
+        }
+
+        usuario.setNombreCompleto(usuario.getNombreCompleto().trim());
+        usuario.setNombreUsuario(nombreUsuario);
+
         if ("ADMIN".equals(usuarioActual.getRol()) && usuarioActual.isActivo()) {
             boolean dejaDeSerAdministrador = !"ADMIN".equals(usuario.getRol())
                     || !usuario.isActivo();
