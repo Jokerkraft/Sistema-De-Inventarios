@@ -34,7 +34,6 @@ public class UsuarioService {
         return usuarioDAO.obtenerPorId(id);
     }
 
-    // Actualiza los datos generales de un usuario.
     public boolean actualizar(Usuario usuario) {
         if (usuario == null
                 || usuario.getIdUsuario() <= 0
@@ -47,12 +46,50 @@ public class UsuarioService {
             return false;
         }
 
+        Usuario usuarioActual = usuarioDAO.obtenerPorId(usuario.getIdUsuario());
+
+        if (usuarioActual == null) {
+            return false;
+        }
+
+        if ("ADMIN".equals(usuarioActual.getRol()) && usuarioActual.isActivo()) {
+            boolean dejaDeSerAdministrador = !"ADMIN".equals(usuario.getRol())
+                    || !usuario.isActivo();
+
+            if (dejaDeSerAdministrador && obtenerAdministradoresActivos() <= 1) {
+                return false;
+            }
+        }
+
         return usuarioDAO.actualizar(usuario);
+    }
+
+    private int obtenerAdministradoresActivos() {
+        int total = 0;
+
+        for (Usuario usuario : usuarioDAO.obtenerTodos()) {
+            if ("ADMIN".equals(usuario.getRol()) && usuario.isActivo()) {
+                total++;
+            }
+        }
+
+        return total;
     }
 
     // Elimina un usuario por su identificador.
     public boolean eliminar(int id) {
         if (id <= 0) {
+            return false;
+        }
+
+        Usuario usuario = usuarioDAO.obtenerPorId(id);
+
+        if (usuario == null) {
+            return false;
+        }
+
+        if ("ADMIN".equals(usuario.getRol()) && usuario.isActivo()
+                && obtenerAdministradoresActivos() <= 1) {
             return false;
         }
 
