@@ -24,7 +24,7 @@
             </StackPane.margin>
             <children>
                 <VBox alignment="CENTER_LEFT" prefWidth="330.0" spacing="18.0"
-                      style="-fx-background-color: linear-gradient(to bottom right, #142747, #1d4ed8); -fx-background-radius: 22 0 0 22;">
+                      style="-fx-background-color: #00378C; -fx-background-radius: 22 0 0 22;">
                     <padding>
                         <Insets top="42.0" right="34.0" bottom="42.0" left="34.0" />
                     </padding>
@@ -50,7 +50,7 @@
                         <Insets top="42.0" right="48.0" bottom="30.0" left="48.0" />
                     </padding>
                     <children>
-                        <Label text="Bienvenido a nuestro sistema" textFill="#0f172a"
+                        <Label text="Bienvenido de regreso" textFill="#0f172a"
                                maxWidth="Infinity" alignment="CENTER" wrapText="true">
                             <font><Font name="System Bold" size="24.0" /></font>
                         </Label>
