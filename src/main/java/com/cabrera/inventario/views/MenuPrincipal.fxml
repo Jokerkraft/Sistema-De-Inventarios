@@ -56,6 +56,9 @@
                         <Button fx:id="btnProveedores" mnemonicParsing="false"
                                 onAction="#abrirVentanaProveedores" text="Proveedores"
                                 style="-fx-background-color: #c2410c; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10 15; -fx-cursor: hand;" />
+                        <Button fx:id="btnUsuarios" mnemonicParsing="false"
+                                onAction="#abrirVentanaUsuarios" text="Usuarios"
+                                style="-fx-background-color: #059669; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10 15; -fx-cursor: hand;" />
                     </children>
                 </HBox>
             </children>

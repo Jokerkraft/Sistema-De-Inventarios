@@ -32,6 +32,7 @@ public class MenuPrincipalController {
     @FXML private TextField txtBuscarCodigo;
     @FXML private Button btnNuevoProducto;
     @FXML private Button btnProveedores;
+    @FXML private Button btnUsuarios;
     @FXML private Button btnEliminar;
     @FXML private Button btnEditar;
     @FXML private Button btnImportar;
@@ -97,6 +98,7 @@ public class MenuPrincipalController {
         boolean esAdministrador = usuario != null && "ADMIN".equalsIgnoreCase(usuario.getRol());
         configurarVisibilidadAdministrativa(btnNuevoProducto, esAdministrador);
         configurarVisibilidadAdministrativa(btnProveedores, esAdministrador);
+        configurarVisibilidadAdministrativa(btnUsuarios, esAdministrador);
         configurarVisibilidadAdministrativa(btnEliminar, esAdministrador);
         configurarVisibilidadAdministrativa(btnEditar, esAdministrador);
         configurarVisibilidadAdministrativa(btnImportar, esAdministrador);
@@ -162,6 +164,29 @@ public class MenuPrincipalController {
         }
     }
 
+
+    @FXML
+    // Abre la gestion de usuarios si la sesion tiene permisos administrativos
+    void abrirVentanaUsuarios(ActionEvent event) {
+        if (!requiereAdministrador()) {
+            return;
+        }
+
+        try {
+            navegacionService.abrirVentanaModal(
+                    "/com/cabrera/inventario/views/Usuarios.fxml",
+                    "Administracion de usuarios",
+                    ((Node) event.getSource()).getScene().getWindow(),
+                    UsuariosController.class,
+                    controlador -> controlador.setUsuarioActual(usuarioActual)
+            );
+
+        } catch (IOException e) {
+            System.err.println("Error al abrir la ventana de usuarios: "
+                    + e.getMessage());
+            e.printStackTrace();
+        }
+    }
 
     @FXML
     // Abre los movimientos y recarga el stock después de cerrar la ventana
